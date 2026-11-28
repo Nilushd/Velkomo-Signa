@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "db:migrate": "tsx scripts/migrate.ts",
     "db:seed": "tsx scripts/seed.ts",
-    "test": "vitest run"
+    "test": "vitest run",
+    "platform:admin": "tsx scripts/platform-admin.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",

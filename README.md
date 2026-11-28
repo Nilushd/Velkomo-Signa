@@ -107,7 +107,11 @@ Runs against `DATABASE_URL` (migrated + seeded): attachment limits, verification
    ```bash
    DATABASE_URL="postgres://…pooler.supabase.com:6543/postgres" npm run db:migrate
    ```
-   For production, create your Super Admin by running the seed, then change its password and deactivate the demo properties from **Properties** — or insert one property and one `is_super_admin` user by SQL.
+   Create your Super Admin (Platform console) with:
+   ```bash
+   DATABASE_URL="…" npm run platform:admin -- <username> <password> "Full name" [email]
+   ```
+   They sign in on the normal login page with property code `PLATFORM`. Running it again for the same username resets that password.
 3. **Vercel**: import this repo, set the variables from `.env.example` (at least `DATABASE_URL`, `APP_URL`, `CRON_SECRET`, `AUTH_SECRET` (a long random string — keep it unchanged, it encrypts two-factor keys), plus e-mail and VAPID keys), deploy.
 4. `vercel.json` schedules `/api/cron/reminders` daily at 03:00 UTC (sends reminders, cleans expired sessions).
 5. Generate push keys with `npx web-push generate-vapid-keys`.
