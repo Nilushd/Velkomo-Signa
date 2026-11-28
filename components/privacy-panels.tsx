@@ -14,7 +14,6 @@ export function PrivacySettingsForm({ p, standardPreview }: { p: { contactName: 
   const [name, setName] = useState(p.contactName ?? "");
   const [email, setEmail] = useState(p.contactEmail ?? "");
   const [ret, setRet] = useState(p.retention ? String(p.retention) : "");
-  const [all, setAll] = useState(p.consentAll);
   const [text, setText] = useState(p.notice ?? standardPreview);
   return (
     // submitted by hand (not action=) so React doesn't reset the fields to their first values after saving
@@ -26,7 +25,7 @@ export function PrivacySettingsForm({ p, standardPreview }: { p: { contactName: 
           <input id="pc-name" name="contactName" className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Data Protection Officer" /></div>
         <div><label className="label" htmlFor="pc-email">Privacy contact e-mail</label>
           <input id="pc-email" name="contactEmail" type="email" className="input" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="privacy@yourcompany.com" />
-          <p className="help">Shown on every form&apos;s privacy notice. Privacy requests are e-mailed here too.</p></div>
+          <p className="help">Shown in the privacy notice each person agrees to once, at their first sign-in. Privacy requests are e-mailed here too.</p></div>
       </div>
       <div>
         <label className="label" htmlFor="pc-ret">Keep requests for</label>
@@ -36,10 +35,6 @@ export function PrivacySettingsForm({ p, standardPreview }: { p: { contactName: 
         </select>
         <p className="help">Finished requests (approved, rejected or cancelled) older than this are deleted every night with their attachments. Check how long your country&apos;s employment, tax or audit rules require you to keep them.</p>
       </div>
-      <label className="flex items-start gap-3 rounded-lg border border-ink-line p-3 text-sm">
-        <input type="checkbox" name="consentAll" checked={all} onChange={(e) => setAll(e.target.checked)} className="mt-0.5" />
-        <span><b>Ask staff to agree too</b><br /><span className="text-ink-mute">People filling in a public link always tick a consent box. Turn this on to ask signed-in staff as well.</span></span>
-      </label>
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2"><p className="label mb-0">Privacy notice <span className="font-normal text-ink-mute">· version {p.version}</span></p>
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={custom} onChange={(e) => setCustom(e.target.checked)} /> Write our own</label></div>

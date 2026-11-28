@@ -8,6 +8,7 @@ export function PublicShell({ background = "#F4F7FC", children }: { background?:
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/velkomo-signa-icon.svg" alt="" className="h-4 w-4" /> Powered by Velkomo Signa
         </Link>
+        <span className="mx-2">·</span><Link href="/privacy" className="hover:text-ink">Privacy</Link>
       </p>
     </main>
   );

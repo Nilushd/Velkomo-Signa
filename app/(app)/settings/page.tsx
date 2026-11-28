@@ -92,7 +92,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
       {u.is_admin && pv && (
         <section className="card p-5" id="privacy">
           <h2 className="font-semibold">Privacy &amp; data protection</h2>
-          <p className="mb-4 mt-1 text-sm text-ink-mute">{u.property_name} is responsible for the information in its forms. These settings feed the privacy notice linked from every form.</p>
+          <p className="mb-4 mt-1 text-sm text-ink-mute">{u.property_name} is responsible for the information in its forms. Everyone agrees to this notice once, when they first sign in — forms don&apos;t ask again.</p>
           <PrivacySettingsForm p={{ contactName: pv.contactName, contactEmail: pv.contactEmail, notice: pv.notice, retention: pv.retentionMonths, consentAll: pv.consentAllForms, version: pv.version }}
             standardPreview={standardNotice(pv).map((s) => `${s.heading}\n${s.body.join("\n")}`).join("\n\n")} />
         </section>)}

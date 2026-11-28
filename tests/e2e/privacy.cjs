@@ -10,6 +10,7 @@ async function login(ctx, user) { const p = ctx.pages()[0] || await ctx.newPage(
 (async () => {
   await sql`delete from rate_limits`; await sql`delete from users where username = 'temp.leaver'`; await sql`delete from privacy_requests`;
   await sql`update properties set privacy_contact_name = null, privacy_contact_email = null, privacy_notice = null, retention_months = null, consent_all_forms = false where id = ${HTL}`;
+  await sql`update users set privacy_accepted_at = now() where privacy_accepted_at is null and username <> 'john'`;
   const [pub] = await sql`select short_code from forms where property_id = ${HTL} and visibility = 'public' and status = 'published' limit 1`;
   const b = await chromium.launch(); const errs = [];
   const ctx = async () => { const c = await b.newContext({ viewport: { width: 1300, height: 950 }, deviceScaleFactor: 2 }); const p = await c.newPage(); p.on('pageerror', (e) => errs.push(e.message)); return c; };
@@ -25,24 +26,27 @@ async function login(ctx, user) { const p = ctx.pages()[0] || await ctx.newPage(
 
   // public form: notice + consent
   const anon = await ctx(); const fp = anon.pages()[0]; await fp.goto(B + '/f/' + pub.short_code);
-  ok(await fp.locator('input[name=privacy_consent]').count() === 1, 'public form shows a consent box');
+  ok(await fp.locator('input[name=privacy_consent]').count() === 0 && !(await fp.locator('form >> text=privacy notice').count()), 'forms carry no privacy terms');
   for (const el of await fp.locator('form input[type=text], form input:not([type]), form textarea').all()) await el.fill('QA').catch(() => {});
   for (const el of await fp.locator('form input[type=email]').all()) await el.fill('qa@example.org');
-  await fp.click('button:has-text("Submit")'); await fp.waitForTimeout(700);
-  ok(await fp.locator('text=agree to the privacy notice').count() > 0, 'cannot submit without ticking consent');
-  await fp.check('input[name=privacy_consent]'); await fp.screenshot({ path: S + 'form-consent.png', fullPage: true });
-  await fp.click('button:has-text("Submit")'); await fp.waitForSelector('text=reference number', { timeout: 10000 });
-  const ref = (await fp.locator('.font-mono').first().innerText()).trim();
-  const [s1] = await sql`select consent_at, consent_version from submissions where ref_no = ${ref} and property_id = ${HTL}`;
-  ok(s1.consent_at && s1.consent_version === p1.v, `consent stored with ${ref} (version ${s1.consent_version})`);
+  await fp.click('button:has-text("Submit")'); await fp.waitForSelector('text=reference number', { timeout: 10000 }); ok(true, 'public form submits without a consent step');
+  ok(await fp.locator('a[href="/privacy"]').count() === 1, 'one small Privacy link in the page footer');
   await fp.goto(B + `/f/${pub.short_code}/privacy`); const nt = await fp.locator('body').innerText();
   ok(nt.includes('privacy@demo-one.example') && nt.includes('2 years') && nt.includes('Your rights'), 'form privacy notice shows contact, retention and rights');
   await fp.screenshot({ path: S + 'notice.png', fullPage: true });
   await fp.goto(B + '/login'); ok(await fp.locator('a[href="/privacy"]').count() === 1, 'login page links to Privacy');
   await fp.goto(B + '/privacy'); ok((await fp.locator('body').innerText()).includes('data controller'), 'public privacy page explains controller / processor');
 
-  // staff: sign-ins, my data, privacy request
-  const j = await ctx(); const jp = await login(j, 'john'); await jp.goto(B + '/settings#your-data');
+  // staff: agree once at first sign-in, then sign-ins, my data, privacy request
+  await sql`update users set privacy_accepted_at = null, privacy_accepted_version = null where username = 'john' and property_id = ${HTL}`;
+  const j = await ctx(); let jp = await login(j, 'john');
+  await jp.waitForURL(/privacy\/accept/, { timeout: 8000 }).catch(() => {}); ok(jp.url().includes('/privacy/accept'), 'first sign-in asks to agree to the privacy notice'); await jp.screenshot({ path: S + 'accept.png', fullPage: true });
+  await jp.click('button:has-text("I agree")'); await jp.waitForURL((u) => !u.pathname.startsWith('/privacy'));
+  const [acc] = await sql`select privacy_accepted_at, privacy_accepted_version from users where username = 'john' and property_id = ${HTL}`; ok(!!acc.privacy_accepted_at, `agreement stored (notice version ${acc.privacy_accepted_version})`);
+  jp = await login(j, 'john'); ok(!jp.url().includes('/privacy'), 'next sign-in: not asked again');
+  const [lf] = await sql`select short_code from forms where property_id = ${HTL} and title = 'Leave Request'`; await jp.goto(B + '/f/' + lf.short_code);
+  ok(!(await jp.locator('form >> text=privacy notice').count()), 'staff forms carry no privacy terms either');
+  await jp.goto(B + '/settings#your-data');
   ok(await jp.locator('#your-data li').count() >= 1, 'john sees his recent sign-ins');
   const [le] = await sql`select ip_prefix from login_events e join users u on u.id = e.user_id where u.username = 'john' and u.property_id = ${HTL} order by at desc limit 1`;
   ok(le && (le.ip_prefix === null || /\.0$|::$/.test(le.ip_prefix)), `IP stored shortened (${le && le.ip_prefix})`);

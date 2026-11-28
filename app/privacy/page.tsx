@@ -17,7 +17,7 @@ export default async function Privacy() {
         <h1 className="text-2xl font-bold">Privacy</h1>
         <div className="mt-5 space-y-5 text-[15px] leading-relaxed text-ink-soft">
           <p>Velkomo Signa is used by organisations to run their forms and approvals online. Each organisation decides what its forms ask for and who sees the answers — it is the <b>data controller</b>, and Velkomo Signa processes the information only on its instructions.</p>
-          <p>Every form has a link to the privacy notice of the organisation that owns it, with its own contact for questions and requests.</p>
+          <p>People with an account agree to their organisation&apos;s privacy notice once, when they first sign in, and can read it again any time from Settings. It names the organisation&apos;s own contact for questions and requests.</p>
           <p>Information is stored in {dataLocation()}, encrypted in transit, kept separate for each organisation, and protected by access controls, two-factor sign-in and audit history. We only use essential cookies — to keep you signed in and remember your organisation code on this device — and no advertising or tracking cookies.</p>
           <p>To ask for a copy of your information, a correction or deletion, contact the organisation you dealt with{contact ? <>, or write to <a className="text-brand-700 underline" href={`mailto:${contact}`}>{contact}</a></> : ""}.</p>
         </div>

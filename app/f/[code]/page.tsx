@@ -7,7 +7,6 @@ import type { FormRow } from "@/lib/types";
 import { PublicShell, Notice } from "@/components/public-shell";
 import { FillForm } from "./fill-form";
 import { propertyState, isOpen } from "@/lib/subscription";
-import { privacyOf } from "@/lib/privacy";
 
 export async function generateMetadata({ params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
@@ -29,6 +28,7 @@ export default async function FormPage({ params }: { params: Promise<{ code: str
   if (form.visibility !== "public") {
     if (!s) redirect(`/login?next=/f/${code}`);
     if (s.must_change_password) redirect("/change-password");
+    if (!s.privacy_accepted) redirect(`/privacy/accept?next=/f/${code}`);
   }
   const user = s && s.property_id === form.property_id ? s : null;
   const access = await tenant({ propertyId: form.property_id, userId: null }, (tx) => formAccess(tx, user, form));
@@ -44,7 +44,7 @@ export default async function FormPage({ params }: { params: Promise<{ code: str
     <PublicShell background={bg}>
       <FillForm code={code} propertyName={prop.name} propertyLogo={prop.logo_file_id} title={form.title} description={form.description} schema={form.schema} theme={form.theme}
         signedInAs={user ? user.name : null} captchaSiteKey={!user ? process.env.NEXT_PUBLIC_HCAPTCHA_SITEKEY ?? null : null}
-        initial={user ? prefill(form, user) : undefined} consent={!user || !!(await privacyOf(form.property_id))?.consentAllForms} />
+        initial={user ? prefill(form, user) : undefined} />
     </PublicShell>
   );
 }

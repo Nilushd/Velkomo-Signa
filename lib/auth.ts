@@ -29,6 +29,8 @@ export interface SessionUser {
   email_approvals: boolean;
   totp_enabled: boolean;
   must_change_password: boolean;
+  /** has agreed to the organisation's privacy notice (asked once, at first sign-in) */
+  privacy_accepted: boolean;
   property_code: string;
   property_name: string;
   property_logo: string | null;
@@ -174,7 +176,7 @@ export const getSession = cache(async (): Promise<SessionUser | null> => {
            case when m.pid is null then u.can_build_forms else m.can_build_forms end as can_build_forms,
            case when m.pid is null then u.can_use_studio else m.can_build_forms end as can_use_studio,
            case when m.pid is null then u.can_use_ai else m.can_build_forms end as can_use_ai,
-           u.email_approvals, (u.totp_enabled_at is not null) as totp_enabled, u.must_change_password,
+           u.email_approvals, (u.totp_enabled_at is not null) as totp_enabled, u.must_change_password, (u.privacy_accepted_at is not null) as privacy_accepted,
            p.property_code, p.name as property_name, p.logo_file_id as property_logo,
            to_char(p.subscription_ends, 'YYYY-MM-DD') as subscription_ends, (p.subscription_ends - signa_today(p.id))::int as subscription_days_left, p.time_zone
     from s join users u on u.id = s.user_id join properties hp on hp.id = u.property_id
@@ -211,10 +213,11 @@ export async function switchHotel(propertyId: string) {
 }
 
 /** For pages: must be signed in (and not stuck on a temporary password). */
-export async function requireUser(opts: { allowMustChange?: boolean } = {}): Promise<SessionUser> {
+export async function requireUser(opts: { allowMustChange?: boolean; allowNoPrivacy?: boolean } = {}): Promise<SessionUser> {
   const u = await getSession();
   if (!u) redirect("/login");
   if (u.must_change_password && !opts.allowMustChange) redirect("/change-password");
+  if (!u.privacy_accepted && !u.must_change_password && !opts.allowNoPrivacy) redirect("/privacy/accept");
   return u;
 }
 

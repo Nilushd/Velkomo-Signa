@@ -19,7 +19,6 @@ export async function savePrivacy(_: FormState, fd: FormData): Promise<FormState
     contactEmail: z.string().trim().email("Enter a valid privacy contact e-mail").or(z.literal("")),
     notice: z.string().max(20000),
     retention: z.enum(["", "12", "24", "36", "60", "84", "120"]),
-    consentAll: z.string().optional(),
   }).safeParse(Object.fromEntries(fd));
   if (!v.success) return { error: v.error.issues[0].message };
   const d = v.data;
@@ -27,7 +26,7 @@ export async function savePrivacy(_: FormState, fd: FormData): Promise<FormState
   const notice = d.notice.trim() || null;
   const changed = (cur?.notice ?? null) !== notice || String(cur?.retention ?? "") !== d.retention;
   await asUser(admin, (tx) => tx`update properties set privacy_contact_name = ${d.contactName || null}, privacy_contact_email = ${d.contactEmail || null},
-    privacy_notice = ${notice}, retention_months = ${d.retention ? Number(d.retention) : null}, consent_all_forms = ${d.consentAll === "on"},
+    privacy_notice = ${notice}, retention_months = ${d.retention ? Number(d.retention) : null},
     privacy_version = privacy_version + ${changed ? 1 : 0}, privacy_updated_at = case when ${changed} then now() else privacy_updated_at end
     where id = ${admin.property_id}`);
   revalidatePath("/settings");
@@ -101,4 +100,12 @@ export async function mySignIns() {
   const u = await requireUser();
   return rootSql()<{ at: Date; ip_prefix: string | null; user_agent: string | null; method: string }[]>`
     select at, ip_prefix, user_agent, method from login_events where user_id = ${u.id} order by at desc limit 10`;
+}
+
+/** The person agrees to their organisation's privacy notice — once, at first sign-in. */
+export async function acceptPrivacy(next: string) {
+  const u = await requireUser({ allowNoPrivacy: true });
+  const [p] = await rootSql()<{ v: number }[]>`select privacy_version as v from properties where id = ${u.property_id}`;
+  await rootSql()`update users set privacy_accepted_at = now(), privacy_accepted_version = ${p?.v ?? 1} where id = ${u.id}`;
+  redirect(next.startsWith("/") && !next.startsWith("//") ? next : "/");
 }

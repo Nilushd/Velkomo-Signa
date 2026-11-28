@@ -11,6 +11,8 @@ async function login(ctx, user, code = 'HTL01') {
   await p.fill('#property', code); await p.fill('#username', user); await p.fill('#password', 'Welcome123'); await p.click('button[type=submit]');
   await p.waitForURL((u) => !u.pathname.startsWith('/login'), { timeout: 8000 }).catch(() => {});
   if (p.url().includes('change-password')) throw new Error(user + ' must change password');
+  await p.waitForLoadState('networkidle');
+  if (p.url().includes('/privacy/accept')) { await p.click('button:has-text("I agree")'); await p.waitForURL((u) => !u.pathname.startsWith('/privacy')); }
   return p;
 }
 async function fillLeave(p, reason) {
