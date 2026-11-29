@@ -52,11 +52,11 @@
 
   /* proposal cover */
   .proposal { padding: 0; display: flex; flex-direction: column; }
-  .pp-top { position: relative; background: var(--night); color: #fff; padding: 22mm 20mm 20mm; height: 150mm; display: flex; flex-direction: column; overflow: hidden; }
+  .pp-top { position: relative; background: var(--night); color: #fff; padding: 22mm 20mm 26mm; height: 262mm; display: flex; flex-direction: column; overflow: hidden; }
   .pp-top::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2mm; background: linear-gradient(90deg, var(--blue), var(--tick)); }
   .pp-logo { height: 9mm; width: auto; align-self: flex-start; }
   .pp-kind { margin-top: auto; font-size: 11pt; font-weight: 650; color: var(--tick); }
-  .pp-title { font-size: 38pt; font-weight: 800; letter-spacing: -0.035em; line-height: 1.02; margin-top: 3mm; max-width: 10em; }
+  .pp-title { font-size: 46pt; font-weight: 800; letter-spacing: -0.035em; line-height: 1.02; margin-top: 3mm; max-width: 10em; }
   .pp-sub { font-size: 12.5pt; color: #C7D2EA; margin-top: 5mm; max-width: 130mm; line-height: 1.5; }
   .pp-mark { position: absolute; right: 18mm; top: 24mm; border: 0.9mm solid rgba(34,211,238,.55); color: rgba(34,211,238,.75); border-radius: 2.5mm; padding: 2.5mm 6mm 2mm; text-align: center; font-weight: 800; font-size: 18pt; letter-spacing: .14em; transform: rotate(-9deg); line-height: 1; }
   .pp-mark small { display: block; font-size: 6.5pt; letter-spacing: .2em; margin-top: 1.5mm; }
@@ -75,6 +75,8 @@
   .pp-contents li::before { content: counter(c); font-weight: 760; color: var(--blue); width: 5mm; }
   .pp-contents li span { flex: 1; } .pp-contents li i { font-style: normal; color: var(--mute); }
   .pp-conf { margin-top: auto; padding: 0 20mm 12mm; font-size: 8.5pt; color: var(--mute); }
+  .pp-bottom { flex: 1; display: flex; justify-content: space-between; align-items: center; padding: 0 20mm; font-size: 10pt; color: var(--mute); }
+  .pp-web { font-weight: 600; color: var(--ink); }
 </style>
 </head>
 <body>
@@ -88,25 +90,10 @@
     <h1 class="pp-title">Digital forms &amp; approval system</h1>
     <p class="pp-sub">Moving your organisation's paper forms online — with multi-level approvals, e-mail sign-off and documents anyone can verify.</p>
   </div>
-  <div class="pp-body">
-    <dl class="pp-meta">
-      <div class="pp-for"><dt>Prepared for</dt><dd><span class="pp-line"></span></dd></div>
-      <div><dt>Prepared by</dt><dd>Velkomo — Signa team</dd></div>
-      <div><dt>Date</dt><dd>November 2026</dd></div>
-      <div><dt>Reference</dt><dd>VS-PRO-2026</dd></div>
-      <div><dt>Version</dt><dd>1.0</dd></div>
-      <div><dt>Contact</dt><dd>sales@velkomo.com</dd></div>
-    </dl>
-    <div class="pp-contents">
-      <p class="pp-ct">In this proposal</p>
-      <ol>
-        <li><span>How it works</span><i>2</i></li>
-        <li><span>What you get</span><i>3</i></li>
-        <li><span>Security, privacy &amp; pricing</span><i>4</i></li>
-      </ol>
-    </div>
+  <div class="pp-bottom">
+    <p class="pp-web">sales@velkomo.com</p>
+    <p class="pp-year">2026</p>
   </div>
-  <p class="pp-conf">Confidential — prepared for the named organisation only. Please do not share without permission.</p>
 </section>
 
 <!-- 2. How it works -->
