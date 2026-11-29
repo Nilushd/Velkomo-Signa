@@ -17,6 +17,7 @@ export default async function NewDocument() {
     <>
       <Link href="/documents" className="mb-3 inline-flex items-center gap-1 text-sm text-ink-mute hover:text-ink"><ArrowLeft className="h-4 w-4" /> Documents</Link>
       <PageHeader title="Send a document to sign" subtitle="A contract, employment letter or policy. Each person reads it, signs with their finger or mouse, and gets a signed PDF." />
+      <p className="mb-4 max-w-3xl rounded-lg bg-brand-50 px-3 py-2 text-sm text-brand-900 ring-1 ring-brand-200">Sending the same letter with different details to each person (position, salary, start date)? <Link href="/documents/templates" className="font-semibold underline">Use a template</Link>.</p>
       <SendDocumentForm people={people} groups={groups} />
     </>
   );

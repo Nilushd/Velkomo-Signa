@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FileSignature, Plus } from "lucide-react";
+import { FileSignature, Plus, LayoutTemplate } from "lucide-react";
 import { requireAdmin } from "@/lib/auth";
 import { rootSql } from "@/lib/db";
 import { PageHeader, Empty } from "@/components/ui";
@@ -21,7 +21,7 @@ export default async function DocumentsPage() {
   return (
     <>
       <PageHeader title="Documents to sign" subtitle="Send contracts, employment letters and policies for staff to sign electronically."
-        actions={<Link href="/documents/new" className="btn-primary"><Plus className="h-4 w-4" /> Send a document</Link>} />
+        actions={<><Link href="/documents/templates" className="btn-secondary"><LayoutTemplate className="h-4 w-4" /> Templates</Link><Link href="/documents/new" className="btn-primary"><Plus className="h-4 w-4" /> Send a document</Link></>} />
       {docs.length === 0 ? (
         <Empty title="Nothing sent yet">Upload a contract or letter as a PDF — or type it — choose who should sign, and they&apos;ll sign it on their phone or computer.</Empty>
       ) : (

@@ -18,7 +18,7 @@ export default async function SignDocument({ params }: { params: Promise<{ id: s
   const { id } = await params;
   const [r] = await rootSql()<{ id: string; status: string; title: string; kind: DocKind; message: string | null; file_id: string | null; sent: Date; due: string | null;
     signed_at: Date | null; signed_name: string | null; signed_file_id: string | null; decline_reason: string | null; cancelled_at: Date | null; sender: string | null; verify_code: string | null }[]>`
-    select r.id, r.status, d.title, d.kind, d.message, d.file_id, d.created_at as sent, to_char(d.due_on, 'DD Mon YYYY') as due, r.signed_at, r.signed_name,
+    select r.id, r.status, d.title, d.kind, d.message, coalesce(r.file_id, d.file_id) as file_id, d.created_at as sent, to_char(d.due_on, 'DD Mon YYYY') as due, r.signed_at, r.signed_name,
       r.signed_file_id, r.decline_reason, d.cancelled_at, (select name from users where id = d.created_by) as sender, r.verify_code
     from sign_requests r join sign_documents d on d.id = r.document_id where r.id = ${id} and r.user_id = ${u.id}`;
   if (!r) notFound();

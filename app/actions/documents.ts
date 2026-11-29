@@ -6,7 +6,7 @@ import { z } from "zod";
 import { requireUser, requireAdmin } from "@/lib/auth";
 import { rootSql } from "@/lib/db";
 import { sha256Bytes, verifyCode } from "@/lib/crypto";
-import { DOC_KINDS } from "@/lib/documents";
+import { DOC_KINDS, customBlanks, fillTemplate, autoValues } from "@/lib/documents";
 import { usesObjectStorage, makeKey, putObject } from "@/lib/storage";
 import { fileBytes } from "@/lib/file-access";
 import { sendEmail, emailLayout } from "@/lib/email";
@@ -104,7 +104,7 @@ export async function signDocument(requestId: string, input: { name: string; sig
   const sql = rootSql();
   const [r] = await sql<{ id: string; status: string; document_id: string; viewed_at: Date | null; created_at: Date; cancelled_at: Date | null; title: string; file_id: string | null;
     original_hash: string; created_by: string | null; sender: string | null; tz: string }[]>`
-    select r.id, r.status, r.document_id, r.viewed_at, d.created_at, d.cancelled_at, d.title, d.file_id, d.original_hash, d.created_by,
+    select r.id, r.status, r.document_id, r.viewed_at, d.created_at, d.cancelled_at, d.title, coalesce(r.file_id, d.file_id) as file_id, coalesce(r.original_hash, d.original_hash) as original_hash, d.created_by,
       (select name from users where id = d.created_by) as sender, p.time_zone as tz
     from sign_requests r join sign_documents d on d.id = r.document_id join properties p on p.id = r.property_id
     where r.id = ${requestId} and r.user_id = ${u.id}`;
@@ -177,4 +177,82 @@ export async function remindDocument(docId: string) {
   }
   revalidatePath(`/documents/${docId}`);
   return { ok: true as const, count: waiting.length };
+}
+
+/* ---------- templates with blanks ---------- */
+
+const tplSchema = z.object({
+  title: z.string().trim().min(2, "Give the template a name").max(160),
+  kind: z.enum(["contract", "employment_letter", "policy", "other"]),
+  body: z.string().trim().min(20, "Write the letter — at least a couple of sentences").max(60000),
+});
+
+export async function saveTemplate(id: string | null, input: z.input<typeof tplSchema>) {
+  const admin = await requireAdmin();
+  const v = tplSchema.safeParse(input);
+  if (!v.success) return { error: v.error.issues[0].message };
+  const sql = rootSql();
+  if (id) {
+    const r = await sql`update doc_templates set title = ${v.data.title}, kind = ${v.data.kind}, body = ${v.data.body}, updated_at = now()
+      where id = ${id} and property_id = ${admin.property_id}`;
+    if (!r.count) return { error: "Template not found." };
+  } else {
+    const [t] = await sql<{ id: string }[]>`insert into doc_templates (property_id, title, kind, body, created_by)
+      values (${admin.property_id}, ${v.data.title}, ${v.data.kind}, ${v.data.body}, ${admin.id}) returning id`;
+    id = t.id;
+  }
+  revalidatePath("/documents/templates");
+  return { ok: true as const, id };
+}
+
+export async function archiveTemplate(id: string) {
+  const admin = await requireAdmin();
+  await rootSql()`update doc_templates set archived_at = now() where id = ${id} and property_id = ${admin.property_id}`;
+  revalidatePath("/documents/templates");
+  return { ok: true as const };
+}
+
+const fromTplSchema = z.object({
+  templateId: z.string().uuid(),
+  title: z.string().trim().min(2).max(160),
+  message: z.string().trim().max(2000).optional().default(""),
+  dueOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).or(z.literal("")).optional().default(""),
+  people: z.array(z.object({ userId: z.string().uuid(), values: z.record(z.string(), z.string().max(500)) })).min(1, "Add at least one person").max(200),
+});
+
+/** Send a template: every person gets their own copy with the blanks filled in. */
+export async function sendFromTemplate(input: z.input<typeof fromTplSchema>) {
+  const admin = await requireAdmin();
+  const v = fromTplSchema.safeParse(input);
+  if (!v.success) return { error: v.error.issues[0].message };
+  const d = v.data;
+  const sql = rootSql();
+  const [t] = await sql<{ id: string; title: string; kind: keyof typeof DOC_KINDS; body: string }[]>`
+    select id, title, kind, body from doc_templates where id = ${d.templateId} and property_id = ${admin.property_id} and archived_at is null`;
+  if (!t) return { error: "Template not found." };
+  const people = await sql<{ id: string; name: string; department: string | null; email: string | null }[]>`
+    select id, name, department, email from users where property_id = ${admin.property_id} and active and id = any(${d.people.map((p) => p.userId)}::uuid[])`;
+  const custom = customBlanks(t.body);
+  const today = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: admin.time_zone });
+  const copies: { p: (typeof people)[number]; fileId: string; hash: string; values: Record<string, string> }[] = [];
+  for (const p of people) {
+    const given = d.people.find((x) => x.userId === p.id)!.values;
+    const missing = custom.filter((b) => !(Object.entries(given).find(([k]) => k.toLowerCase() === b.toLowerCase())?.[1] ?? "").trim());
+    if (missing.length) return { error: `Fill in ${missing.join(", ")} for ${p.name}.` };
+    const values = { ...autoValues(p, admin.property_name, today), ...given };
+    const pdf = await documentPdf({ title: t.title, org: admin.property_name, body: fillTemplate(t.body, values) });
+    copies.push({ p, values, hash: sha256Bytes(pdf), fileId: await storePdf(admin.property_id, admin.id, `${t.title} — ${p.name}.pdf`, pdf) });
+  }
+  if (!copies.length) return { error: "Choose at least one active person." };
+  const docId = await sql.begin(async (tx) => {
+    const [doc] = await tx<{ id: string }[]>`insert into sign_documents (property_id, title, kind, message, body_text, template_id, due_on, created_by)
+      values (${admin.property_id}, ${d.title}, ${t.kind}, ${d.message || null}, ${t.body}, ${t.id}, ${d.dueOn || null}, ${admin.id}) returning id`;
+    for (const c of copies) await tx`insert into sign_requests (property_id, document_id, user_id, file_id, original_hash, fields)
+      values (${admin.property_id}, ${doc.id}, ${c.p.id}, ${c.fileId}, ${c.hash}, ${tx.json(c.values)})`;
+    return doc.id;
+  });
+  const reqs = await sql<{ id: string; user_id: string }[]>`select id, user_id from sign_requests where document_id = ${docId}`;
+  for (const c of copies) await notifySigner(admin.property_id, admin.property_name, admin.name, d.title, t.kind, d.message, d.dueOn, c.p, reqs.find((x) => x.user_id === c.p.id)!.id, false);
+  revalidatePath("/documents");
+  return { ok: true as const, id: docId, sent: copies.length };
 }
