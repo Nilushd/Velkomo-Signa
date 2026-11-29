@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Velkomo Signa</title>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..900&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+  .page { padding: 20mm 20mm 18mm; }
+  .big { font-size: 34pt; font-weight: 800; letter-spacing: -0.035em; line-height: 1.04; max-width: 11em; }
+  .sub { font-size: 13pt; color: var(--soft); margin-top: 5mm; max-width: 135mm; line-height: 1.5; }
+  .dark .sub { color: #C7D2EA; }
+
+  /* page 2: four steps */
+  .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5mm; margin-top: 14mm; position: relative; }
+  .flow::before { content: ""; position: absolute; left: 10mm; right: 30mm; top: 10mm; height: .7mm; background: linear-gradient(90deg, var(--blue), var(--tick)); }
+  .flow div { position: relative; }
+  .flow .n { width: 20mm; height: 20mm; border-radius: 50%; background: var(--blue); color: #fff; display: grid; place-items: center; box-shadow: 0 0 0 2.5mm #fff; }
+  .flow .n svg { width: 9mm; height: 9mm; }
+  .flow h3 { font-size: 13pt; margin-top: 6mm; }
+  .flow p { color: var(--soft); margin-top: 1.5mm; font-size: 10pt; line-height: 1.45; }
+  .hero-shot { margin-top: 20mm; position: relative; }
+  .hero-shot .shot { width: 120mm; transform: rotate(-1.2deg); }
+  .hero-shot .share { position: absolute; right: 0; top: 16mm; width: 64mm; transform: rotate(2deg); }
+  .bubble { position: absolute; z-index: 3; left: 60mm; top: -9mm; background: var(--night); color: #fff; font-size: 9.5pt; font-weight: 600; padding: 2.4mm 4mm; border-radius: 99px; box-shadow: 0 4mm 10mm -5mm rgba(8,22,52,.6); }
+  .bubble b { color: var(--tick); }
+
+  /* page 3: features */
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5mm; margin-top: 11mm; }
+  .tile { background: #fff; border-radius: 4mm; padding: 5mm 5mm 4.5mm; box-shadow: 0 0 0 .3mm var(--line); }
+  .tile .ic2 { width: 11mm; height: 11mm; border-radius: 3mm; display: grid; place-items: center; background: #E6EEFE; color: var(--blue); }
+  .tile .ic2 svg { width: 6mm; height: 6mm; }
+  .tile h3 { font-size: 12.5pt; margin-top: 4mm; }
+  .tile p { color: var(--soft); margin-top: 1.4mm; font-size: 9.8pt; line-height: 1.45; }
+  .showcase { display: grid; grid-template-columns: 40mm 1fr 40mm; gap: 8mm; align-items: end; margin-top: 10mm; }
+  .showcase figure { margin: 0; }
+  .showcase figcaption { font-size: 9pt; color: var(--mute); margin-top: 3mm; text-align: center; }
+
+  /* page 4 */
+  .trust { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7mm 6mm; margin-top: 10mm; }
+  .trust div { display: flex; gap: 3mm; align-items: flex-start; }
+  .trust svg { width: 6mm; height: 6mm; flex: none; color: var(--tick); margin-top: .5mm; }
+  .trust b { display: block; font-size: 11pt; } .trust span { color: #B9C6E4; font-size: 9.5pt; line-height: 1.4; }
+  .price { margin-top: 13mm; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5mm; }
+  .price div { background: rgba(255,255,255,.06); border-radius: 4mm; padding: 6mm 5mm; box-shadow: inset 0 0 0 .3mm rgba(255,255,255,.12); }
+  .price strong { display: block; font-size: 26pt; font-weight: 800; letter-spacing: -0.03em; color: #fff; line-height: 1; }
+  .price span { color: #B9C6E4; font-size: 10pt; display: block; margin-top: 2.5mm; line-height: 1.4; }
+  .demo { margin-top: 14mm; border-radius: 5mm; padding: 9mm; background: #fff; color: var(--ink); display: grid; grid-template-columns: 1fr auto; gap: 6mm; align-items: center; }
+  .demo h3 { font-size: 19pt; } .demo p { color: var(--soft); margin-top: 2mm; font-size: 11pt; }
+  .demo a { background: var(--blue); color: #fff; text-decoration: none; font-weight: 760; font-size: 12pt; border-radius: 99px; padding: 4mm 7mm; white-space: nowrap; }
+  .hr { height: .3mm; background: rgba(255,255,255,.14); margin-top: 12mm; }
+</style>
+</head>
+<body>
+
+<!-- 1. Cover -->
+<section class="page dark cover">
+  <img class="logo" src="assets/velkomo-signa-logo-horizontal-white.svg" alt="Velkomo Signa">
+  <h1>Paper forms that get signed off, not lost in a tray.</h1>
+  <p class="lead">Turn your company's paper forms into online forms — filled in on any phone, approved from e-mail, and printed with a QR code anyone can check.</p>
+  <div class="stage">
+    <div class="sheet"></div>
+    <article class="doc">
+      <div class="doc__head">
+        <div><p class="doc__org">NORTHWIND TRADING</p><p class="doc__title">Leave request</p><p class="doc__code">HR-F-001 Rev 2</p></div>
+        <div class="doc__ref"><div>Document no.<b>REQ-2026-0042</b></div><img src="assets/qr.svg" alt=""></div>
+      </div>
+      <dl>
+        <div><dt>Name</dt><dd>Ruwan Perera</dd></div><div><dt>Department</dt><dd>Finance</dd></div>
+        <div><dt>Leave type</dt><dd>Annual leave</dd></div><div><dt>Dates</dt><dd>12 – 14 Dec 2026 (3 days)</dd></div>
+        <div><dt>Signature</dt><dd class="sigtxt">Ruwan Perera</dd></div>
+      </dl>
+      <ul class="trail">
+        <li><b>Level 1</b><span>Line manager<small>Dilani Fernando</small></span><span class="pill">Approved 09:14</span></li>
+        <li><b>Level 2</b><span>HR manager<small>Anil Jayawardena</small></span><span class="pill">Approved 11:02</span></li>
+      </ul>
+      <p class="doc__foot">Verify with code <b>7KQ2M-X9PRT</b> or scan the QR code</p>
+      <div class="stamp">APPROVED<small>27 NOV 2026</small></div>
+    </article>
+  </div>
+  <p class="edition"><span>velkomo signa</span><span>sales@velkomo.com</span></p>
+</section>
+
+<!-- 2. How it works -->
+<section class="page">
+  <p class="kicker">How it works</p>
+  <h2 class="big">From paper to signed off in four steps</h2>
+  <div class="flow">
+    <div><span class="n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"/><path d="M12 17v-6M9.5 13.5 12 11l2.5 2.5"/></svg></span>
+      <h3>Upload</h3><p>Drop in the Excel, PDF or photo of the form you use today. Signa builds it for you.</p></div>
+    <div><span class="n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="m16 11 2 2 4-4"/></svg></span>
+      <h3>Choose approvers</h3><p>Up to five levels — line manager, HR, finance. Pick the people once.</p></div>
+    <div><span class="n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg></span>
+      <h3>Share</h3><p>Send the link on WhatsApp or e-mail, or pin the QR code on the noticeboard.</p></div>
+    <div><span class="n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></span>
+      <h3>Approve &amp; verify</h3><p>Managers approve from e-mail. Every document carries a QR code that proves it's real.</p></div>
+  </div>
+  <div class="hero-shot">
+    <span class="bubble">Found a sign-off block — <b>2 approval levels</b> suggested</span>
+    <div class="shot"><div class="bar"><i></i><i></i><i></i><span>Form Studio — built from a PDF</span></div><img src="assets/shots/studio-top.webp" alt=""></div>
+    <div class="shot share"><img src="assets/shots/share.webp" alt=""></div>
+  </div>
+  <div class="foot"><img src="assets/velkomo-signa-logo-horizontal.svg" alt=""><span>2</span></div>
+</section>
+
+<!-- 3. What you get -->
+<section class="page band">
+  <p class="kicker">What you get</p>
+  <h2 class="big">Everything a form needs</h2>
+  <div class="tiles">
+    <div class="tile"><span class="ic2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.9 5.8H20l-4.9 3.6 1.9 5.8-5-3.6-5 3.6 1.9-5.8L4 8.8h6.1z"/></svg></span>
+      <h3>Form Studio</h3><p>Your existing forms, rebuilt online in minutes — logo and form code included.</p></div>
+    <div class="tile"><span class="ic2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>
+      <h3>Approve by e-mail</h3><p>Approve or reject straight from the message. No sign-in needed.</p></div>
+    <div class="tile"><span class="ic2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 12 3 3 6-6M12 15l3 3 6-6"/></svg></span>
+      <h3>Bulk approve</h3><p>Tick ten requests, approve them in one go.</p></div>
+    <div class="tile"><span class="ic2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg></span>
+      <h3>Any phone</h3><p>No app to install. Take photos, attach files, sign with a finger.</p></div>
+    <div class="tile"><span class="ic2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+      <h3>Out of office</h3><p>Going on leave? Approvals forward to a colleague, then come back.</p></div>
+    <div class="tile"><span class="ic2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg></span>
+      <h3>Many companies</h3><p>One sign-in across your branches, each with its own time zone.</p></div>
+  </div>
+  <div class="showcase">
+    <figure><div class="phone"><img src="assets/shots/attach-phone.webp" alt=""></div><figcaption>Fill in on any phone</figcaption></figure>
+    <figure><div class="shot" style="transform: rotate(-1.2deg)"><img src="assets/shots/printout.webp" alt=""></div><figcaption>Printed with a QR code anyone can check</figcaption></figure>
+    <figure><div class="phone"><img src="assets/shots/email-approve-phone.webp" alt=""></div><figcaption>Approve from e-mail</figcaption></figure>
+  </div>
+  <div class="foot"><img src="assets/velkomo-signa-logo-horizontal.svg" alt=""><span>3</span></div>
+</section>
+
+<!-- 4. Safe, simple pricing, demo -->
+<section class="page dark">
+  <p class="kicker">Safe by design</p>
+  <h2 class="big" style="color:#fff">Your data stays yours</h2>
+  <div class="trust">
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><p><b>Two-factor sign-in</b><span>A code from your phone, on top of the password.</span></p></div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><p><b>Who sees what</b><span>Four access levels for every form.</span></p></div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l3 2"/><path d="M3.05 11a9 9 0 1 1 .5 4M3 4v7h7"/></svg><p><b>Full history</b><span>Who did what, and when, on every request.</span></p></div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3z"/></svg><p><b>Privacy laws</b><span>Built for Sri Lanka, the GCC, India and ASEAN.</span></p></div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><p><b>Download my data</b><span>Every person can get a copy any time.</span></p></div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg><p><b>Kept separate</b><span>Each company's data isolated in the database.</span></p></div>
+  </div>
+  <div class="hr"></div>
+  <p class="kicker" style="margin-top:12mm">Simple pricing</p>
+  <h2 class="big" style="color:#fff">Pay only for the forms you switch on</h2>
+  <div class="price">
+    <div><strong>∞</strong><span>Unlimited users</span></div>
+    <div><strong>∞</strong><span>Unlimited submissions and attachments</span></div>
+    <div><strong>Off</strong><span>Switch a form off and it stops counting the next day</span></div>
+  </div>
+  <div class="demo">
+    <div><h3>See it with your own forms</h3><p>Send us one paper form — we'll put it online with you in a 30-minute demo.</p></div>
+    <a href="mailto:sales@velkomo.com">sales@velkomo.com</a>
+  </div>
+  <div class="foot"><img src="assets/velkomo-signa-logo-horizontal-white.svg" alt=""><span>4</span></div>
+</section>
+
+</body>
+</html>
