@@ -25,3 +25,7 @@ export function shortCode(len = 7) {
   for (let i = 0; i < len; i++) s += ALPHABET[b[i] % ALPHABET.length];
   return s;
 }
+/** SHA-256 of raw bytes (document fingerprints). */
+export function sha256Bytes(b: Uint8Array) {
+  return createHash("sha256").update(b).digest("hex");
+}

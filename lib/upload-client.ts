@@ -3,7 +3,7 @@
  * Upload one file from the browser. With object storage (Vercel + Supabase Storage) the bytes go straight to
  * storage through a one-time signed URL; otherwise they're posted to the app. Returns the stored file's reference.
  */
-export async function uploadFile(file: File, target: { code: string } | { purpose: "logo" }): Promise<{ fileId: string; name: string; size: number }> {
+export async function uploadFile(file: File, target: { code: string } | { purpose: "logo" | "document" }): Promise<{ fileId: string; name: string; size: number }> {
   const start = await fetch("/api/upload/start", { method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ ...target, name: file.name, size: file.size, type: file.type }) });
   const s = await start.json().catch(() => ({}));

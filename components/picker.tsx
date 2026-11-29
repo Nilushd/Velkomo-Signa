@@ -33,7 +33,7 @@ export function Picker({ options, selected, onChange, placeholder = "Search peop
         <div className="flex min-w-[140px] flex-1 items-center gap-1">
           <Search className="h-4 w-4 text-ink-mute" />
           <input ref={inp} value={q} onChange={(e) => { setQ(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)}
-            onKeyDown={(e) => { if (e.key === "Escape" || e.key === "Tab") setOpen(false); if (e.key === "Enter") { e.preventDefault(); if (list[0]) { onChange([...selected, list[0].key]); setQ(""); } } }} placeholder={selected.length ? "" : placeholder} className="w-full border-0 bg-transparent py-0.5 text-sm outline-none" />
+            onKeyDown={(e) => { if (e.key === "Escape" || e.key === "Tab") setOpen(false); if (e.key === "Enter") { e.preventDefault(); if (list[0]) { onChange([...selected, list[0].key]); setQ(""); } } }} placeholder={selected.length ? "" : placeholder} aria-label={placeholder} className="w-full border-0 bg-transparent py-0.5 text-sm outline-none" />
         </div>
       </div>
       {open && (

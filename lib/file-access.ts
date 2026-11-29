@@ -18,6 +18,10 @@ export async function canReadFile(f: Pick<StoredFile, "id" | "property_id" | "is
     const rows = await asUser(u, (tx) => tx`select 1 from submissions where data::text like ${needle}
       union all select 1 from submission_versions v join submissions s on s.id = v.submission_id where v.data::text like ${needle} limit 1`);
     if (rows.length) return true;
+    // documents sent for e-signature: the original and each person's own signed copy
+    const signed = await rootSql()`select 1 from sign_requests r join sign_documents d on d.id = r.document_id
+      where r.user_id = ${u.id} and (d.file_id = ${f.id} or r.signed_file_id = ${f.id}) limit 1`;
+    if (signed.length) return true;
   }
   const sql = rootSql();
   const a = params.get("a"), s = params.get("s");

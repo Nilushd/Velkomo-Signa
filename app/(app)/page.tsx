@@ -1,4 +1,6 @@
+import { rootSql } from "@/lib/db";
 import Link from "next/link";
+import { FileSignature } from "lucide-react";
 import { requireUser, asUser } from "@/lib/auth";
 import { loadDelegations } from "@/lib/delegation";
 import { PageHeader, StatusBadge, Alert } from "@/components/ui";
@@ -31,12 +33,20 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     { label: "Approved this month", value: d.stats.approved ?? 0, href: "/submissions?status=approved" },
     { label: "Rejected this month", value: d.stats.rejected ?? 0, href: "/submissions?status=rejected" },
   ];
+  const toSign = await rootSql()<{ id: string; title: string }[]>`select r.id, d.title from sign_requests r join sign_documents d on d.id = r.document_id
+    where r.user_id = ${u.id} and r.status = 'pending' order by d.created_at desc`;
   return (
     <>
       <PageHeader title={`Hello, ${u.name.split(" ")[0]}`} subtitle={`${u.property_name} · ${new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}`}
         actions={<Link href="/my-forms" className="btn-primary">Fill a form</Link>} />
       {d.dl.covering.filter((x) => x.active).map((x) => <div key={x.id} className="mb-4 rounded-lg bg-brand-50 px-3 py-2 text-sm text-brand-900 ring-1 ring-brand-200">You&apos;re covering for <b>{x.other}</b> ({x.forms.length ? x.forms.map((f) => f.title).join(", ") : "all forms"}) until {x.ends_on}. Their approvals show below marked “for {x.other}”.</div>)}
       {d.dl.forwarding.filter((x) => x.active).map((x) => <div key={x.id} className="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900 ring-1 ring-amber-200">You&apos;re out of office until {x.ends_on} — {x.forms.length ? x.forms.map((f) => f.title).join(", ") : "your approvals"} go{x.forms.length === 1 ? "es" : ""} to <b>{x.other}</b>. <Link href="/settings#out-of-office" className="underline">Change</Link></div>)}
+      {toSign.length > 0 && (
+        <Link href={toSign.length === 1 ? `/my-documents/${toSign[0].id}` : "/my-documents"} className="mb-4 flex items-center gap-3 rounded-xl bg-brand-600 px-4 py-3 text-white shadow-sm hover:bg-brand-700">
+          <FileSignature className="h-5 w-5 shrink-0" />
+          <span className="flex-1 text-sm"><b>{toSign.length === 1 ? `Please sign: ${toSign[0].title}` : `${toSign.length} documents are waiting for your signature`}</b></span>
+          <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-brand-700">Read &amp; sign</span>
+        </Link>)}
       {sp.pw === "changed" && <div className="mb-4"><Alert kind="success">Your password was changed.</Alert></div>}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {tiles.map((t) => (

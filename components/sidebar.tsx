@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import clsx from "clsx";
-import { LayoutDashboard, FileStack, ClipboardList, Send, Inbox, Table2, Users, Settings, Bell, Menu, X, LogOut, Wand2, ChevronsUpDown, Check, Home } from "lucide-react";
+import { LayoutDashboard, FileStack, ClipboardList, Send, Inbox, Table2, Users, Settings, Bell, Menu, X, LogOut, Wand2, FileSignature, ChevronsUpDown, Check, Home } from "lucide-react";
 import { switchHotelAction } from "@/app/actions/hotels";
 import { logoutAction } from "@/app/actions/auth";
 import { Logo } from "./ui";
@@ -11,7 +11,7 @@ import { Logo } from "./ui";
 interface Props {
   user: { name: string; username: string; isAdmin: boolean; canBuild: boolean; canStudio: boolean; reviewer: boolean };
   property: { name: string; code: string; logo: string | null };
-  counts: { approvals: number; unread: number };
+  counts: { approvals: number; unread: number; toSign?: number };
   hotels?: { id: string; code: string; name: string; home: boolean; pending: number; current: boolean }[];
 }
 
@@ -28,7 +28,9 @@ export function Sidebar({ user, property, counts, hotels = [] }: Props) {
     { href: "/my-forms", label: "My Forms", icon: ClipboardList, show: true },
     { href: "/requests", label: "My Requests", icon: Send, show: true },
     { href: "/approvals", label: "My Approvals", icon: Inbox, show: true, count: counts.approvals },
+    { href: "/my-documents", label: "My Documents", icon: FileSignature, show: true, count: counts.toSign },
     { href: "/submissions", label: "Submissions", icon: Table2, show: user.isAdmin || user.reviewer || user.canBuild },
+    { href: "/documents", label: "Send for signing", icon: FileSignature, show: user.isAdmin },
     { href: "/users", label: "Users & Groups", icon: Users, show: user.isAdmin },
     { href: "/notifications", label: "Notifications", icon: Bell, show: true, count: counts.unread },
     { href: "/settings", label: "Settings", icon: Settings, show: true },

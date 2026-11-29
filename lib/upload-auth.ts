@@ -12,6 +12,11 @@ export async function uploadTarget(input: { purpose?: string | null; code?: stri
     if (!user || !(user.is_admin || user.can_build_forms)) return { error: "Not allowed", status: 403 };
     return { propertyId: user.property_id, formId: null, uploadedBy: user.id, isPublic: true, imagesOnly: true, folder: "logos" };
   }
+  if (input.purpose === "document") {
+    // a contract / letter an admin sends for e-signature: private until it is sent
+    if (!user || !user.is_admin) return { error: "Not allowed", status: 403 };
+    return { propertyId: user.property_id, formId: null, uploadedBy: user.id, isPublic: false, imagesOnly: false, folder: "documents" };
+  }
   const [form] = await rootSql()<FormRow[]>`select * from forms where short_code = ${String(input.code ?? "")} and status = 'published'`;
   if (!form) return { error: "Form not found", status: 404 };
   const who = user && user.property_id === form.property_id ? user : null;
