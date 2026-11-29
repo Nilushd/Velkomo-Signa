@@ -49,36 +49,64 @@
   .demo h3 { font-size: 19pt; } .demo p { color: var(--soft); margin-top: 2mm; font-size: 11pt; }
   .demo a { background: var(--blue); color: #fff; text-decoration: none; font-weight: 760; font-size: 12pt; border-radius: 99px; padding: 4mm 7mm; white-space: nowrap; }
   .hr { height: .3mm; background: rgba(255,255,255,.14); margin-top: 12mm; }
+
+  /* proposal cover */
+  .proposal { padding: 0; display: flex; flex-direction: column; }
+  .pp-top { position: relative; background: var(--night); color: #fff; padding: 22mm 20mm 20mm; height: 150mm; display: flex; flex-direction: column; overflow: hidden; }
+  .pp-top::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2mm; background: linear-gradient(90deg, var(--blue), var(--tick)); }
+  .pp-logo { height: 9mm; width: auto; align-self: flex-start; }
+  .pp-kind { margin-top: auto; font-size: 11pt; font-weight: 650; color: var(--tick); }
+  .pp-title { font-size: 38pt; font-weight: 800; letter-spacing: -0.035em; line-height: 1.02; margin-top: 3mm; max-width: 10em; }
+  .pp-sub { font-size: 12.5pt; color: #C7D2EA; margin-top: 5mm; max-width: 130mm; line-height: 1.5; }
+  .pp-mark { position: absolute; right: 18mm; top: 24mm; border: 0.9mm solid rgba(34,211,238,.55); color: rgba(34,211,238,.75); border-radius: 2.5mm; padding: 2.5mm 6mm 2mm; text-align: center; font-weight: 800; font-size: 18pt; letter-spacing: .14em; transform: rotate(-9deg); line-height: 1; }
+  .pp-mark small { display: block; font-size: 6.5pt; letter-spacing: .2em; margin-top: 1.5mm; }
+  .pp-body { padding: 16mm 20mm 0; display: grid; grid-template-columns: 1.25fr .75fr; gap: 14mm; }
+  .pp-meta { margin: 0; display: grid; gap: 0; }
+  .pp-meta div { display: grid; grid-template-columns: 32mm 1fr; padding: 3.2mm 0; border-bottom: .3mm solid var(--line); align-items: baseline; }
+  .pp-meta dt { color: var(--mute); font-size: 9.5pt; } .pp-meta dd { margin: 0; font-weight: 600; font-size: 11pt; }
+  .pp-for { padding-bottom: 5mm !important; }
+  .pp-for dd { font-size: 14pt; }
+  .pp-line { display: block; height: 7mm; border-bottom: .4mm dashed #9AAAC6; }
+  .pp-contents { background: var(--desk); border-radius: 4mm; padding: 6mm; align-self: start; }
+  .pp-ct { font-weight: 700; font-size: 10.5pt; }
+  .pp-contents ol { list-style: none; padding: 0; margin: 3mm 0 0; counter-reset: c; }
+  .pp-contents li { counter-increment: c; display: flex; align-items: baseline; gap: 2mm; padding: 2.4mm 0; border-bottom: .3mm solid var(--line); font-size: 10pt; }
+  .pp-contents li:last-child { border-bottom: 0; }
+  .pp-contents li::before { content: counter(c); font-weight: 760; color: var(--blue); width: 5mm; }
+  .pp-contents li span { flex: 1; } .pp-contents li i { font-style: normal; color: var(--mute); }
+  .pp-conf { margin-top: auto; padding: 0 20mm 12mm; font-size: 8.5pt; color: var(--mute); }
 </style>
 </head>
 <body>
 
-<!-- 1. Cover -->
-<section class="page dark cover">
-  <img class="logo" src="assets/velkomo-signa-logo-horizontal-white.svg" alt="Velkomo Signa">
-  <h1>Paper forms that get signed off, not lost in a tray.</h1>
-  <p class="lead">Turn your company's paper forms into online forms — filled in on any phone, approved from e-mail, and printed with a QR code anyone can check.</p>
-  <div class="stage">
-    <div class="sheet"></div>
-    <article class="doc">
-      <div class="doc__head">
-        <div><p class="doc__org">NORTHWIND TRADING</p><p class="doc__title">Leave request</p><p class="doc__code">HR-F-001 Rev 2</p></div>
-        <div class="doc__ref"><div>Document no.<b>REQ-2026-0042</b></div><img src="assets/qr.svg" alt=""></div>
-      </div>
-      <dl>
-        <div><dt>Name</dt><dd>Ruwan Perera</dd></div><div><dt>Department</dt><dd>Finance</dd></div>
-        <div><dt>Leave type</dt><dd>Annual leave</dd></div><div><dt>Dates</dt><dd>12 – 14 Dec 2026 (3 days)</dd></div>
-        <div><dt>Signature</dt><dd class="sigtxt">Ruwan Perera</dd></div>
-      </dl>
-      <ul class="trail">
-        <li><b>Level 1</b><span>Line manager<small>Dilani Fernando</small></span><span class="pill">Approved 09:14</span></li>
-        <li><b>Level 2</b><span>HR manager<small>Anil Jayawardena</small></span><span class="pill">Approved 11:02</span></li>
-      </ul>
-      <p class="doc__foot">Verify with code <b>7KQ2M-X9PRT</b> or scan the QR code</p>
-      <div class="stamp">APPROVED<small>27 NOV 2026</small></div>
-    </article>
+<!-- 1. Cover: project proposal -->
+<section class="page proposal">
+  <div class="pp-top">
+    <img class="pp-logo" src="assets/velkomo-signa-logo-horizontal-white.svg" alt="Velkomo Signa">
+    <div class="pp-mark" aria-hidden="true"><span>APPROVED</span><small>VELKOMO SIGNA</small></div>
+    <p class="pp-kind">Project proposal</p>
+    <h1 class="pp-title">Digital forms &amp; approval system</h1>
+    <p class="pp-sub">Moving your organisation's paper forms online — with multi-level approvals, e-mail sign-off and documents anyone can verify.</p>
   </div>
-  <p class="edition"><span>velkomo signa</span><span>sales@velkomo.com</span></p>
+  <div class="pp-body">
+    <dl class="pp-meta">
+      <div class="pp-for"><dt>Prepared for</dt><dd><span class="pp-line"></span></dd></div>
+      <div><dt>Prepared by</dt><dd>Velkomo — Signa team</dd></div>
+      <div><dt>Date</dt><dd>November 2026</dd></div>
+      <div><dt>Reference</dt><dd>VS-PRO-2026</dd></div>
+      <div><dt>Version</dt><dd>1.0</dd></div>
+      <div><dt>Contact</dt><dd>sales@velkomo.com</dd></div>
+    </dl>
+    <div class="pp-contents">
+      <p class="pp-ct">In this proposal</p>
+      <ol>
+        <li><span>How it works</span><i>2</i></li>
+        <li><span>What you get</span><i>3</i></li>
+        <li><span>Security, privacy &amp; pricing</span><i>4</i></li>
+      </ol>
+    </div>
+  </div>
+  <p class="pp-conf">Confidential — prepared for the named organisation only. Please do not share without permission.</p>
 </section>
 
 <!-- 2. How it works -->
