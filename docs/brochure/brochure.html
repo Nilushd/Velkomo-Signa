@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Velkomo Signa · Product overview</title>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..900&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
+<style>
+  @page { size: A4; margin: 0; }
+  :root { --night:#081634; --ink:#0F1B33; --soft:#3B4A66; --mute:#66748F; --blue:#2563EB; --tick:#22D3EE; --desk:#EAF0F8; --line:#D3DCEA; --stamp:#1D4ED8; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: "Schibsted Grotesk", system-ui, sans-serif; color: var(--ink); font-size: 10.5pt; line-height: 1.5; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { width: 210mm; height: 297mm; position: relative; overflow: hidden; page-break-after: always; padding: 18mm 18mm 16mm; background: #fff; }
+  .page:last-child { page-break-after: auto; }
+  h1, h2, h3 { margin: 0; letter-spacing: -0.02em; line-height: 1.1; }
+  h2 { font-size: 24pt; font-weight: 780; max-width: 15em; }
+  h3 { font-size: 12pt; font-weight: 700; }
+  p { margin: 0; }
+  .lead { font-size: 12pt; color: var(--soft); margin-top: 4mm; max-width: 150mm; }
+  .muted { color: var(--mute); }
+  .foot { position: absolute; left: 18mm; right: 18mm; bottom: 9mm; display: flex; justify-content: space-between; font-size: 8pt; color: var(--mute); border-top: 1px solid var(--line); padding-top: 2.5mm; }
+  .foot img { height: 4.2mm; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9mm; }
+  .ticks { list-style: none; padding: 0; margin: 4mm 0 0; display: grid; gap: 2.4mm; }
+  .ticks li { position: relative; padding-left: 6.5mm; color: var(--soft); }
+  .ticks li::before { content: ""; position: absolute; left: 0; top: 1.2mm; width: 3.8mm; height: 3.8mm; border-radius: 50%; background: var(--blue) no-repeat center/2.6mm url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3L13 4.5' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+  .ticks b { color: var(--ink); }
+  .shot { border-radius: 3mm; overflow: hidden; box-shadow: 0 0 0 0.3mm var(--line), 0 6mm 14mm -8mm rgba(8,22,52,.45); background: #fff; }
+  .shot img { display: block; width: 100%; }
+  .bar { height: 6mm; background: #F2F5FA; border-bottom: 0.3mm solid var(--line); display: flex; align-items: center; gap: 1.3mm; padding: 0 3mm; font-size: 7pt; color: var(--mute); }
+  .bar i { width: 1.8mm; height: 1.8mm; border-radius: 50%; background: #D3DCEA; }
+  .bar span { margin-left: 2mm; }
+  .phone { border-radius: 8mm; padding: 2mm; background: #0B1530; box-shadow: 0 8mm 16mm -9mm rgba(8,22,52,.6); }
+  .phone img { display: block; width: 100%; border-radius: 6.2mm; }
+  .chips { display: flex; flex-wrap: wrap; gap: 2mm; margin-top: 4mm; }
+  .chips span { font-size: 9pt; padding: 1.2mm 3mm; border-radius: 99px; box-shadow: inset 0 0 0 0.3mm var(--line); color: var(--soft); background: #fff; }
+  .band { background: var(--desk); }
+  .dark { background: var(--night); color: #fff; }
+  .dark .lead, .dark .muted { color: #B9C6E4; }
+  .dark .foot { border-color: rgba(255,255,255,.15); color: #8A99BA; }
+
+  /* cover */
+  .cover { padding: 20mm 18mm; display: flex; flex-direction: column; }
+  .cover .logo { height: 9mm; width: auto; align-self: flex-start; }
+  .cover h1 { font-size: 40pt; font-weight: 800; letter-spacing: -0.035em; line-height: 1.02; margin-top: 22mm; max-width: 11.5em; }
+  .cover .lead { color: #C7D2EA; font-size: 13pt; max-width: 140mm; margin-top: 7mm; }
+  .cover .facts { display: flex; gap: 8mm; margin-top: 8mm; font-size: 10pt; color: #DCE5F7; }
+  .cover .facts span::before { content: "✓"; color: var(--tick); font-weight: 800; margin-right: 2mm; }
+  .cover .stage { position: relative; margin-top: 14mm; margin-left: 24mm; }
+  .cover .sheet { position: absolute; inset: 8mm -10mm -6mm 14mm; background: #EDE9DF repeating-linear-gradient(180deg, transparent 0 6.6mm, #D9D3C5 6.6mm 6.9mm); transform: rotate(5deg); border-radius: 1mm; opacity: .85; }
+  .cover .edition { margin-top: auto; font-size: 9pt; color: #8A99BA; display: flex; justify-content: space-between; }
+
+  .doc { position: relative; background: #fff; color: var(--ink); border-radius: 1.5mm; padding: 6mm 7mm 5mm; transform: rotate(-1.3deg); box-shadow: 0 10mm 20mm -10mm rgba(0,0,0,.6); font-size: 9pt; width: 128mm; }
+  .doc__head { display: flex; justify-content: space-between; gap: 4mm; padding-bottom: 3mm; border-bottom: 0.6mm solid var(--blue); }
+  .doc__org { font-size: 7pt; font-weight: 700; letter-spacing: .08em; color: var(--mute); }
+  .doc__title { font-size: 14pt; font-weight: 760; margin-top: .5mm; }
+  .doc__code { font-size: 7pt; color: var(--mute); }
+  .doc__ref { display: flex; gap: 3mm; text-align: right; font-size: 7pt; color: var(--mute); }
+  .doc__ref b { display: block; font-size: 9pt; color: var(--ink); letter-spacing: .02em; }
+  .doc__ref img { width: 15mm; height: 15mm; }
+  .doc dl { margin: 2mm 0 0; }
+  .doc dl div { display: grid; grid-template-columns: 26mm 1fr; padding: 1.4mm 0; border-bottom: 0.25mm solid #EDF1F7; }
+  .doc dt { color: var(--mute); } .doc dd { margin: 0; }
+  .sigtxt { font-family: "Mrs Saint Delafield", cursive; font-size: 17pt; line-height: .8; color: #1E3A8A; }
+  .trail { list-style: none; margin: 3mm 0 0; padding: 0; display: grid; gap: 1.5mm; }
+  .trail li { display: grid; grid-template-columns: 14mm 1fr auto; align-items: center; gap: 2mm; background: #F5F8FC; border-radius: 1.5mm; padding: 1.6mm 2.4mm; font-size: 8pt; }
+  .trail small { color: var(--mute); display: block; }
+  .pill { background: #DBEAFE; color: var(--stamp); font-weight: 700; font-size: 7pt; border-radius: 99px; padding: .6mm 2.4mm; }
+  .stamp { position: absolute; right: 7mm; top: 26mm; border: 0.8mm solid var(--stamp); color: var(--stamp); border-radius: 2mm; padding: 1.5mm 4mm 1.2mm; text-align: center; font-weight: 800; font-size: 14pt; letter-spacing: .12em; transform: rotate(-9deg); opacity: .9; line-height: 1; }
+  .stamp small { display: block; font-size: 6.5pt; letter-spacing: .06em; margin-top: 1mm; }
+  .doc__foot { margin-top: 2.5mm; font-size: 6.5pt; color: var(--mute); }
+
+  /* steps */
+  .steps { list-style: none; padding: 0; margin: 8mm 0 0; display: grid; gap: 6mm; position: relative; }
+  .steps::before { content: ""; position: absolute; left: 4.4mm; top: 3mm; bottom: 3mm; width: 0.5mm; background: linear-gradient(var(--blue), var(--tick)); }
+  .steps li { position: relative; padding-left: 15mm; }
+  .steps .n { position: absolute; left: 0; top: -0.6mm; width: 9mm; height: 9mm; border-radius: 50%; background: var(--blue); color: #fff; display: grid; place-items: center; font-weight: 760; box-shadow: 0 0 0 1.6mm #fff; }
+  .steps p { color: var(--soft); margin-top: 1mm; }
+
+  /* inbox mock */
+  .inbox { background: #fff; border-radius: 4mm; padding: 4mm; color: var(--ink); box-shadow: 0 10mm 20mm -12mm rgba(0,0,0,.7); }
+  .inbox .top { display: flex; justify-content: space-between; font-size: 10pt; margin-bottom: 2.5mm; } .inbox .top span { color: var(--mute); font-size: 8.5pt; }
+  .inbox ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.6mm; }
+  .inbox li { display: flex; align-items: center; gap: 2.5mm; background: #E6EEFE; border-radius: 2mm; padding: 2.2mm 2.6mm; font-size: 8.3pt; }
+  .inbox li.off { background: #F5F8FC; }
+  .inbox li i { width: 3.6mm; height: 3.6mm; border-radius: 1mm; background: var(--blue); flex: none; }
+  .inbox li.off i { background: #fff; box-shadow: inset 0 0 0 0.45mm #B8C4D8; }
+  .inbox li span { flex: 1; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .inbox li b { color: var(--ink); }
+  .inbox .sel { margin-top: 2.5mm; display: flex; justify-content: space-between; align-items: center; background: var(--night); color: #fff; border-radius: 2mm; padding: 2mm 2mm 2mm 3mm; font-size: 8.5pt; }
+  .inbox .sel em { font-style: normal; background: var(--tick); color: var(--night); font-weight: 760; border-radius: 99px; padding: 1.2mm 3.4mm; }
+
+  .cols3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 7mm; margin-top: 7mm; }
+  .cols3 > div { border-top: 0.3mm solid var(--line); padding-top: 3mm; padding-bottom: 4mm; }
+  .cols3 p { color: var(--soft); margin-top: 1.2mm; font-size: 9.5pt; }
+  .dark .cols3 > div { border-color: rgba(255,255,255,.16); } .dark .cols3 p { color: #B9C6E4; }
+
+  .switch { display: grid; grid-template-columns: 50mm 1fr; border-radius: 4mm; overflow: hidden; box-shadow: 0 0 0 0.3mm var(--line), 0 8mm 16mm -10mm rgba(8,22,52,.5); height: 62mm; }
+  .switch .side { background: var(--night); color: #fff; padding: 3mm; position: relative; }
+  .switch .card { display: flex; gap: 2mm; align-items: center; background: rgba(255,255,255,.1); border-radius: 2mm; padding: 2mm; font-size: 8pt; }
+  .logo-sq { width: 7mm; height: 7mm; border-radius: 1.6mm; display: grid; place-items: center; font-weight: 800; background: var(--blue); color: #fff; font-size: 8pt; flex: none; }
+  .switch .menu { position: absolute; left: 3mm; right: 3mm; top: 17mm; background: #fff; color: var(--ink); border-radius: 2mm; padding: 1.2mm; font-size: 7.5pt; box-shadow: 0 4mm 8mm -4mm rgba(0,0,0,.5); }
+  .switch .menu div { display: flex; align-items: center; gap: 1.6mm; padding: 1.4mm; border-radius: 1.4mm; }
+  .switch .menu div.cur { background: #DCE7FD; } .switch .menu small { display: block; color: var(--mute); font-size: 6.5pt; }
+  .switch .menu em { margin-left: auto; font-style: normal; background: var(--blue); color: #fff; border-radius: 99px; padding: 0 1.6mm; font-size: 6.5pt; }
+  .switch .main { background: #F3F6FB; padding: 4mm; }
+  .switch .main b { font-size: 11pt; } .switch .tiles { display: grid; grid-template-columns: 1fr; gap: 2mm; margin-top: 3mm; }
+  .switch .tiles div { background: #fff; border-radius: 2mm; padding: 1.6mm 2mm; line-height: 1.2; box-shadow: inset 0 0 0 .3mm var(--line); font-size: 7pt; color: var(--mute); } .switch .tiles strong { display: block; font-size: 14pt; color: var(--ink); }
+  .switch .rows div { height: 6mm; background: #fff; border-radius: 1.6mm; box-shadow: inset 0 0 0 .3mm var(--line); margin-top: 2mm; }
+
+  .plan { border-radius: 4mm; padding: 6mm; background: var(--night); color: #fff; }
+  .plan .big { font-size: 30pt; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
+  .plan ul { list-style: none; padding: 0; margin: 4mm 0 0; display: grid; gap: 2mm; }
+  .plan li { display: flex; justify-content: space-between; align-items: center; padding: 2mm 0; border-bottom: .3mm solid rgba(255,255,255,.12); font-size: 9.5pt; }
+  .sw { width: 9mm; height: 5mm; border-radius: 99px; background: #2A3B66; position: relative; }
+  .sw::after { content: ""; position: absolute; top: .6mm; left: .6mm; width: 3.8mm; height: 3.8mm; border-radius: 50%; background: #fff; }
+  .sw.on { background: var(--tick); } .sw.on::after { left: 4.6mm; }
+  .cta { margin-top: 8mm; border-radius: 4mm; padding: 7mm; background: linear-gradient(135deg, #0E2152, #081634); color: #fff; display: grid; grid-template-columns: 1fr auto; gap: 6mm; align-items: center; }
+  .cta h3 { font-size: 16pt; } .cta p { color: #C7D2EA; margin-top: 1.5mm; }
+  .cta a { color: var(--night); background: var(--tick); text-decoration: none; font-weight: 760; border-radius: 99px; padding: 3mm 6mm; white-space: nowrap; }
+  .sources { display: grid; gap: 2.4mm; margin-top: 7mm; }
+  .sources div { display: flex; gap: 3mm; align-items: center; background: #fff; border-radius: 2.5mm; padding: 2.6mm 3mm; box-shadow: inset 0 0 0 .3mm var(--line); }
+  .sources p { font-size: 9pt; color: var(--soft); line-height: 1.35; } .sources b { color: var(--ink); }
+  .ic { flex: none; width: 10mm; height: 10mm; border-radius: 2mm; display: grid; place-items: center; font-size: 7pt; font-weight: 800; letter-spacing: .04em; color: #fff; background: var(--blue); }
+  .ic--blank { background: #fff; color: var(--blue); box-shadow: inset 0 0 0 .4mm var(--blue); font-size: 13pt; }
+  .fieldtypes { position: absolute; left: 18mm; right: 18mm; bottom: 20mm; display: flex; gap: 4mm; align-items: baseline; }
+  .fieldtypes > p { font-weight: 700; white-space: nowrap; font-size: 9.5pt; }
+  .kicker { font-size: 10pt; font-weight: 650; color: var(--blue); margin-bottom: 3mm; }
+  .dark .kicker { color: var(--tick); }
+</style>
+</head>
+<body>
+
+<!-- 1. Cover -->
+<section class="page dark cover">
+  <img class="logo" src="assets/velkomo-signa-logo-horizontal-white.svg" alt="Velkomo Signa">
+  <h1>Paper forms that get signed off, not lost in a tray.</h1>
+  <p class="lead">Velkomo Signa turns the paper forms your organisation runs on — leave requests, purchase requisitions, expense claims, work orders — into online forms with approvals, e-mail sign-off and documents anyone can verify.</p>
+  <div class="facts"><span>Unlimited users</span><span>Unlimited submissions</span><span>Works on any phone</span></div>
+  <div class="stage">
+    <div class="sheet"></div>
+    <article class="doc">
+      <div class="doc__head">
+        <div><p class="doc__org">NORTHWIND TRADING</p><p class="doc__title">Leave request</p><p class="doc__code">HR-F-001 Rev 2</p></div>
+        <div class="doc__ref"><div>Document no.<b>REQ-2026-0042</b></div><img src="assets/qr.svg" alt=""></div>
+      </div>
+      <dl>
+        <div><dt>Name</dt><dd>Ruwan Perera</dd></div><div><dt>Department</dt><dd>Finance</dd></div>
+        <div><dt>Leave type</dt><dd>Annual leave</dd></div><div><dt>Dates</dt><dd>12 – 14 Dec 2026 (3 days)</dd></div>
+        <div><dt>Signature</dt><dd class="sigtxt">Ruwan Perera</dd></div>
+      </dl>
+      <ul class="trail">
+        <li><b>Level 1</b><span>Line manager<small>Dilani Fernando</small></span><span class="pill">Approved 09:14</span></li>
+        <li><b>Level 2</b><span>HR manager<small>Anil Jayawardena</small></span><span class="pill">Approved 11:02</span></li>
+      </ul>
+      <p class="doc__foot">Verify with code <b>7KQ2M-X9PRT</b> or scan the QR code</p>
+      <div class="stamp">APPROVED<small>27 NOV 2026</small></div>
+    </article>
+  </div>
+  <p class="edition"><span>Product overview</span><span>sales@velkomo.com</span></p>
+</section>
+
+<!-- 2. What it is + how it works -->
+<section class="page">
+  <p class="kicker">What Signa does</p>
+  <h2>Every form, from filled in to signed off, without chasing paper</h2>
+  <p class="lead">Most organisations still run on paper forms: printed, signed, carried from desk to desk, filed — and lost. Signa keeps the forms you already use, puts them online, and moves each one through the right approvers until it's done, with a record you can trust.</p>
+  <div class="chips"><span>Leave requests</span><span>Purchase requisitions</span><span>Expense claims</span><span>Maintenance requests</span><span>IT access requests</span><span>Travel requests</span><span>Incident reports</span><span>Asset transfers</span><span>Overtime claims</span><span>Petty cash vouchers</span></div>
+  <div class="grid2" style="margin-top:10mm; grid-template-columns: 1.05fr .95fr;">
+    <div>
+      <h3 style="font-size:15pt">How it works</h3>
+      <ol class="steps">
+        <li><span class="n">1</span><h3>Upload the form you already use</h3><p>Drop in an Excel sheet, a PDF or a photo of the paper form. Signa lays it out as an online form and suggests the sign-off levels it finds, like “Checked by Chief Engineer”.</p></li>
+        <li><span class="n">2</span><h3>Choose who approves</h3><p>Up to five levels, each with one or more approvers. When several people share a level, the first to act decides.</p></li>
+        <li><span class="n">3</span><h3>Share a link or QR code</h3><p>Send it on WhatsApp or e-mail, or print a QR poster for the noticeboard. Staff fill it in on their phone.</p></li>
+        <li><span class="n">4</span><h3>Approve, print and verify</h3><p>Approvers sign off from their e-mail. The finished document prints with your logo, the approval record and a QR code that proves it's genuine.</p></li>
+      </ol>
+    </div>
+    <div>
+      <div class="shot"><div class="bar"><i></i><i></i><i></i><span>Share a form</span></div><img src="assets/shots/share.webp" alt=""></div>
+      <p class="muted" style="font-size:8.5pt; margin-top:3mm">Every form gets an online link and a QR code — share it in seconds, or print a blank copy with a “scan to fill online” code.</p>
+    </div>
+  </div>
+  <div class="foot"><img src="assets/velkomo-signa-logo-horizontal.svg" alt=""><span>2</span></div>
+</section>
+
+<!-- 3. Form Studio -->
+<section class="page band">
+  <div class="grid2" style="grid-template-columns: .85fr 1.15fr; align-items: start;">
+    <div>
+      <p class="kicker">Form Studio</p>
+      <h2>Your paper form, online before lunch</h2>
+      <p class="lead">No form-building skills needed. Signa reads the forms you already have and builds the online version for you to check and adjust.</p>
+      <div class="sources">
+        <div><span class="ic">XLS</span><p><b>An Excel sheet</b><br>A laid-out form, or a table of column headings</p></div>
+        <div><span class="ic">PDF</span><p><b>A PDF</b><br>Fillable PDFs keep their real fields; typed PDFs are read line by line</p></div>
+        <div><span class="ic">IMG</span><p><b>A photo or scan</b><br>Of the printed paper form your team uses today</p></div>
+        <div><span class="ic ic--blank">+</span><p><b>Or a blank form</b><br>Build from scratch with drag-and-drop fields</p></div>
+      </div>
+    </div>
+    <div class="shot"><div class="bar"><i></i><i></i><i></i><span>Form Studio — designed from a PDF</span></div><img src="assets/shots/studio.webp" alt=""></div>
+  </div>
+      <ul class="ticks" style="grid-template-columns: 1fr 1fr; column-gap: 9mm; row-gap: 3mm; margin-top: 9mm;">
+    <li><b>Excel, PDF or a phone photo</b> — fillable and typed PDFs, laid-out spreadsheets, or a picture of a printed form</li>
+    <li><b>Spots sign-off lines</b> (“Checked by…”, “Approved by…”) and turns them into approval levels</li>
+    <li><b>Your document-control code</b> kept, like HR-F-012 Rev 2</li>
+    <li><b>Your logo, colours and print footer</b> on every form and printout</li>
+    <li><b>Every kind of field</b>: text, numbers, dates, choices, tick boxes, file and photo uploads, signatures, sections</li>
+    <li><b>Saves as you go</b>; edit and republish any time</li>
+    <li><b>Who can fill it in</b>: anyone with the link, everyone in your organisation, or chosen people</li>
+  </ul>
+
+  <div class="fieldtypes"><p>Field types</p><div class="chips" style="margin-top:0">
+    <span>Short text</span><span>Long text</span><span>Number</span><span>Date</span><span>Drop-down</span><span>Single choice</span><span>Tick boxes</span><span>E-mail</span><span>Phone</span><span>File &amp; photo upload</span><span>Signature</span><span>Section heading</span></div></div>
+  <div class="foot"><img src="assets/velkomo-signa-logo-horizontal.svg" alt=""><span>3</span></div>
+</section>
+
+<!-- 4. Approvals -->
+<section class="page dark">
+  <p class="kicker">Approvals</p>
+  <h2>Approvals that don't wait for someone to be at a desk</h2>
+  <p class="lead">Managers approve from the e-mail on their phone, or tick a dozen requests and approve them in one go. Everyone can see where a request is, at every step.</p>
+  <div class="grid2" style="margin-top:9mm; grid-template-columns: 1.3fr .7fr; align-items: center;">
+    <div>
+      <div class="inbox">
+        <div class="top"><b>My approvals</b><span>4 waiting</span></div>
+        <ul>
+          <li><i></i><span><b>Leave request</b> REQ-0042 · Ruwan Perera</span></li>
+          <li><i></i><span><b>Purchase requisition</b> REQ-0043 · Operations</span></li>
+          <li><i></i><span><b>Expense claim</b> REQ-0044 · Sales team</span></li>
+          <li class="off"><i></i><span><b>Leave request</b> REQ-0045 · Nadeesha Silva</span></li>
+        </ul>
+        <div class="sel"><span><b>3</b> selected</span><em>Approve 3</em></div>
+      </div>
+    </div>
+    <div class="phone" style="width: 52mm; margin-left: auto;"><img src="assets/shots/email-approve-phone.webp" alt=""></div>
+  </div>
+      <div class="cols3" style="margin-top: 9mm;">
+    <div><h3>Approve from the e-mail</h3><p>Approve and Reject buttons in the message — no sign-in. Each link works once, for that person only, and expires after seven days.</p></div>
+    <div><h3>Quick and bulk approve</h3><p>One tap per request, or select several and approve or reject them together with one comment.</p></div>
+    <div><h3>Out of office</h3><p>Forward all approvals, or just some forms, to a colleague for set dates. Waiting requests move across and come back afterwards.</p></div>
+    <div><h3>Reminders &amp; notifications</h3><p>Automatic reminders after the days you choose; e-mail, in-app and phone notifications — each person picks.</p></div>
+    <div><h3>Fix and resubmit</h3><p>A rejected request comes back with the reason; the requester edits and resubmits under the same reference, with earlier versions kept.</p></div>
+    <div><h3>Cancel or delete</h3><p>Requesters and admins can cancel or delete a request before anyone has acted on it.</p></div>
+  </div>
+  <div class="foot"><img src="assets/velkomo-signa-logo-horizontal-white.svg" alt=""><span>4</span></div>
+</section>
+
+<!-- 5. Mobile + printouts -->
+<section class="page">
+  <p class="kicker">On any phone</p>
+  <h2 style="font-size:20pt; max-width:none">Made for the phone in everyone's pocket</h2>
+  <div class="grid2" style="grid-template-columns: 1fr 1fr; align-items: start; margin-top: 2mm;">
+    <div>
+      <p class="lead" style="font-size:10.5pt">No app to install and no training. On the shop floor, on site or on the road, staff open the link, fill in the form, take a photo and sign with a finger.</p>
+      <ul class="ticks">
+        <li><b>Take a photo</b> straight from the form — shrunk before upload so it sends on weak Wi-Fi</li>
+        <li><b>Attach files</b>: PDF, Word, Excel, up to 10 MB each</li>
+        <li><b>A reference number</b> and status link the moment they submit</li>
+        <li><b>Installable</b> on the home screen, with push notifications</li>
+      </ul>
+    </div>
+    <div style="display:flex; gap:5mm; justify-content:center; align-items:flex-start;">
+      <div class="phone" style="width:44mm"><img src="assets/shots/attach-phone.webp" alt=""></div>
+      <div class="phone" style="width:44mm; margin-top:10mm"><img src="assets/shots/submitted-phone.webp" alt=""></div>
+    </div>
+  </div>
+  <div class="grid2" style="margin-top:9mm; grid-template-columns: .9fr 1.1fr; align-items: center;">
+    <div class="shot" style="transform: rotate(-1.4deg);"><img src="assets/shots/printout.webp" alt=""></div>
+    <div>
+      <p class="kicker">Documents you can trust</p>
+      <h2 style="font-size:20pt">Every printout can prove it's real</h2>
+      <ul class="ticks" style="font-size:9.6pt; gap:1.8mm">
+        <li><b>Document number, verification code and QR code</b> on every request</li>
+        <li><b>Scan to verify</b>: see who approved it and when — without revealing the private answers</li>
+        <li><b>Download as PDF</b>, one or many at once (single PDF or ZIP)</li>
+        <li><b>Full approval record</b> printed: level, approver, decision, date and comment</li>
+        <li><b>Content fingerprint</b> shows if a paper copy was altered</li>
+        <li><b>Excel and CSV export</b> of every submission for reporting</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><img src="assets/velkomo-signa-logo-horizontal.svg" alt=""><span>5</span></div>
+</section>
+
+<!-- 6. Groups + control + data protection -->
+<section class="page band">
+  <div class="grid2" style="grid-template-columns: 1fr 1fr; align-items: center;">
+    <div>
+      <p class="kicker">Several companies or branches</p>
+      <h2 style="font-size:20pt">One sign-in across your group</h2>
+      <p class="lead" style="font-size:10.5pt">Group your companies, branches or sites. People like a regional finance manager or group HR switch between them from the menu — and each one decides what they can do there.</p>
+      <ul class="ticks">
+        <li><b>Each company stays separate</b> — its own forms, requests, users and admins</li>
+        <li><b>Local time everywhere</b> — every company or branch has its own time zone</li>
+        <li><b>Waiting approvals at a glance</b> across the group</li>
+      </ul>
+    </div>
+    <div class="switch">
+      <div class="side">
+        <div class="card"><span class="logo-sq" style="background:#0891B2">L</span><span style="line-height:1.25"><b>N. Logistics</b><br><span style="color:#9FB0D6;font-size:6.5pt">3 companies · switch</span></span></div>
+        <div class="menu">
+          <div><span class="logo-sq" style="width:5.5mm;height:5.5mm">N</span><span>Northwind Trading<small>your company</small></span></div>
+          <div class="cur"><span class="logo-sq" style="width:5.5mm;height:5.5mm;background:#0891B2">L</span><span>Northwind Logistics<small>Colombo</small></span><em>3</em></div>
+          <div><span class="logo-sq" style="width:5.5mm;height:5.5mm;background:#7C3AED">R</span><span>Northwind Retail<small>Kandy</small></span><em>1</em></div>
+        </div>
+      </div>
+      <div class="main"><b>Hello, Anil</b><p class="muted" style="font-size:7.5pt">Northwind Logistics</p>
+        <div class="tiles"><div>Waiting for you<strong>3</strong></div></div>
+        <div class="rows"><div></div><div></div><div></div></div></div>
+    </div>
+  </div>
+  <div style="margin-top:11mm">
+    <p class="kicker">Control &amp; security</p>
+    <h2 style="font-size:20pt">In control of who sees what</h2>
+    <div class="cols3">
+      <div><h3>Four access levels per form</h3><p>No access, General (fill in), Review (see every submission) or Approval — for each person or group.</p></div>
+      <div><h3>Two-factor sign-in</h3><p>A code from an authenticator app, with backup codes for a lost phone.</p></div>
+      <div><h3>Full history</h3><p>Who submitted, changed, approved, rejected or cancelled — and when — on every request.</p></div>
+      <div><h3>Separate data</h3><p>Each organisation's data is isolated in the database, not just hidden on screen.</p></div>
+      <div><h3>Protected sign-in</h3><p>Accounts lock after repeated wrong passwords; spam limits on public links.</p></div>
+      <div><h3>Encrypted &amp; private</h3><p>Private file storage with short-lived links; encrypted in transit.</p></div>
+    </div>
+  </div>
+  <div style="margin-top:6mm">
+    <p class="kicker">Data protection</p>
+    <h3 style="font-size:14pt">Built for Sri Lanka's PDPA, the GCC laws, India's DPDP Act and ASEAN privacy laws</h3>
+    <ul class="ticks" style="grid-template-columns: 1fr 1fr; column-gap: 8mm;">
+      <li><b>Privacy notice</b> each person agrees to once, at first sign-in</li>
+      <li><b>Your own privacy contact</b> or Data Protection Officer</li>
+      <li><b>Download my data</b> for every person</li>
+      <li><b>Correction and deletion requests</b> tracked to an answer</li>
+      <li><b>Retention period</b> — old requests deleted automatically</li>
+      <li><b>Erase a former employee's data</b> while records stay valid</li>
+    </ul>
+  </div>
+  <div class="foot"><img src="assets/velkomo-signa-logo-horizontal.svg" alt=""><span>6</span></div>
+</section>
+
+<!-- 7. Pricing + getting started -->
+<section class="page">
+  <div class="grid2" style="grid-template-columns: 1.05fr .95fr; align-items: center;">
+    <div>
+      <p class="kicker">Plans</p>
+      <h2>Pay for the forms you switch on</h2>
+      <p class="lead">Your plan is based on how many different forms your organisation has switched on — not on how many people use them or how many times they're filled in.</p>
+      <ul class="ticks">
+        <li><b>Unlimited users</b></li>
+        <li><b>Unlimited submissions and attachments</b></li>
+        <li><b>Switch a form off</b> and it stops counting from the next day — its records stay</li>
+        <li><b>Group plans</b> for companies with several branches</li>
+        <li><b>Your subscription dates</b> and form allowance agreed in your contract</li>
+      </ul>
+    </div>
+    <div class="plan">
+      <p style="color:#B9C6E4; font-size:9pt">Example: forms switched on</p>
+      <ul>
+        <li>Leave request<span class="sw on"></span></li>
+        <li>Purchase requisition<span class="sw on"></span></li>
+        <li>Maintenance request<span class="sw on"></span></li>
+        <li>Expense claim<span class="sw"></span></li>
+        <li>Petty cash voucher<span class="sw"></span></li>
+      </ul>
+      <p style="margin-top:5mm"><span class="big">3</span> <span style="color:#B9C6E4">form types on your plan</span></p>
+      <p style="color:#B9C6E4; font-size:9pt; margin-top:1mm">Submissions this month: <b style="color:#fff">unlimited</b></p>
+    </div>
+  </div>
+  <div style="margin-top:12mm">
+    <p class="kicker">Getting started</p>
+    <h2 style="font-size:20pt">Live in days, not months</h2>
+    <ol class="steps" style="grid-template-columns: 1fr 1fr; column-gap: 10mm;">
+      <li><span class="n">1</span><h3>A 30-minute demo</h3><p>Send us one or two of your most-used paper forms; we turn them into online forms on the call.</p></li>
+      <li><span class="n">2</span><h3>Your organisation set up</h3><p>We create your account, time zone and first admin, with the forms your plan includes.</p></li>
+      <li><span class="n">3</span><h3>Add your people</h3><p>Your admin adds staff, groups and approvers, and chooses who can use each form.</p></li>
+      <li><span class="n">4</span><h3>Share and go</h3><p>Send the links or print the QR posters. Paper stops piling up from day one.</p></li>
+    </ol>
+  </div>
+  <div class="cta">
+    <div><h3>See it with your own forms</h3><p>Book a demo and we'll set up your first forms with you.</p></div>
+    <a href="mailto:sales@velkomo.com">sales@velkomo.com</a>
+  </div>
+  <div class="foot"><img src="assets/velkomo-signa-logo-horizontal.svg" alt=""><span>7</span></div>
+</section>
+
+</body>
+</html>
