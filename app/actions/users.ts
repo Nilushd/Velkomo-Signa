@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireAdmin, asUser, hashPassword, passwordProblem } from "@/lib/auth";
 import { rootSql } from "@/lib/db";
-import { pruneApprovers } from "./forms";
+import { pruneApprovers } from "@/lib/approvers";
 import type { FormState } from "./auth";
 
 const userSchema = z.object({
@@ -88,8 +88,9 @@ export async function setRole(userId: string, role: "admin" | "designer", on: bo
 export async function setActive(userId: string, active: boolean) {
   const admin = await requireAdmin();
   if (userId === admin.id) return;
-  await asUser(admin, (tx) => tx`update users set active = ${active} where id = ${userId}`);
-  if (!active) await rootSql()`delete from sessions where user_id = ${userId}`;
+  // only this organisation's own users (RLS); sign them out only if the change really applied to them
+  const n = await asUser(admin, (tx) => tx`update users set active = ${active} where id = ${userId} and property_id = ${admin.property_id}`);
+  if (!active && n.count === 1) await rootSql()`delete from sessions where user_id = ${userId}`;
   revalidatePath(`/users/${userId}`);
   revalidatePath("/users");
 }

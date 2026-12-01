@@ -61,7 +61,9 @@ export async function newBackupCodes(code: string) {
 /** Admin: lost phone — switch two-factor off so the person can sign in with their password and set it up again. */
 export async function adminResetTwoFactor(userId: string) {
   const admin = await requireAdmin();
-  await asUser(admin, (tx) => tx`update users set totp_secret = null, totp_pending_secret = null, totp_enabled_at = null, totp_last_step = null, recovery_codes = null where id = ${userId}`);
+  const n = await asUser(admin, (tx) => tx`update users set totp_secret = null, totp_pending_secret = null, totp_enabled_at = null, totp_last_step = null, recovery_codes = null
+    where id = ${userId} and property_id = ${admin.property_id}`);
+  if (n.count !== 1) return { ok: false as const };
   await rootSql()`delete from sessions where user_id = ${userId}`;
   revalidatePath(`/users/${userId}`);
   return { ok: true as const };

@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { safeNext } from "@/lib/safe-next";
 import { requireUser } from "@/lib/auth";
 import { privacyOf } from "@/lib/privacy";
 import { PublicShell } from "@/components/public-shell";
@@ -12,7 +13,7 @@ export const metadata = { title: "Privacy notice" };
 export default async function AcceptPrivacy({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const u = await requireUser({ allowNoPrivacy: true });
   const { next } = await searchParams;
-  const to = next && next.startsWith("/") && !next.startsWith("//") ? next : "/";
+  const to = safeNext(next);
   if (u.privacy_accepted) redirect(to);
   const p = await privacyOf(u.property_id);
   if (!p) redirect(to);

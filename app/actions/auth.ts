@@ -1,4 +1,5 @@
 "use server";
+import { safeNext as safeNextPath } from "@/lib/safe-next";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { rootSql } from "@/lib/db";
@@ -29,7 +30,7 @@ export async function loginAction(_: FormState, fd: FormData): Promise<FormState
   // Remember the property code on this device once a sign-in succeeds (changeable on the login page).
   (await cookies()).set(PROPERTY_COOKIE, String(fd.get("property") ?? "").trim().toUpperCase(), { httpOnly: true, sameSite: "lax", path: "/", maxAge: 400 * 86400, secure: process.env.NODE_ENV === "production" });
   const next = String(fd.get("next") ?? "");
-  const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : "/";
+  const safeNext = safeNextPath(next);
   if (r.twoFactor) redirect(`/login/2fa?next=${encodeURIComponent(safeNext)}`);
   redirect(r.mustChange ? "/change-password" : safeNext);
 }
@@ -44,7 +45,7 @@ export async function twoFactorAction(_: FormState, fd: FormData): Promise<FormS
   const r = await completeTwoFactor(String(fd.get("code") ?? ""));
   if (!r.ok) { if (r.restart) redirect("/login?expired=1"); return { error: r.error }; }
   const next = String(fd.get("next") ?? "");
-  const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : "/";
+  const safeNext = safeNextPath(next);
   if (r.usedBackup) redirect(`/settings?backup=${r.backupLeft}#two-factor`);
   redirect(r.mustChange ? "/change-password" : safeNext);
 }
@@ -76,7 +77,6 @@ export async function forgotPasswordAction(_: FormState, fd: FormData): Promise<
   const [u] = await rootSql()<{ id: string; email: string | null; name: string; property_id: string; pname: string }[]>`
     select u.id, u.email, u.name, u.property_id, p.name as pname from users u join properties p on p.id = u.property_id
     where lower(p.property_code) = lower(${pc}) and p.active and lower(u.username) = lower(${un}) and u.active`;
-  if (u && !u.email) return { ok: "Your account has no e-mail address. Please contact your admin to reset your password." };
   if (u?.email) {
     const token = randomToken();
     await rootSql()`insert into password_resets (user_id, token_hash, expires_at) values (${u.id}, ${sha256(token)}, now() + interval '1 hour')`;

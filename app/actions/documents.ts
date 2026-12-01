@@ -13,6 +13,7 @@ import { sendEmail, emailLayout } from "@/lib/email";
 import { appUrl } from "@/lib/env";
 import { fmtDate } from "@/lib/format";
 import { shortIp, deviceName } from "@/lib/privacy";
+import { clientIp } from "@/lib/ratelimit";
 import { documentPdf, signedPdf } from "@/lib/pdf/signed";
 
 
@@ -102,9 +103,9 @@ export async function signDocument(requestId: string, input: { name: string; sig
   if (name.length < 3) return { error: "Type your full name." };
   if (!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(input.signature) || input.signature.length > 300_000) return { error: "Draw your signature in the box." };
   const sql = rootSql();
-  const [r] = await sql<{ id: string; status: string; document_id: string; viewed_at: Date | null; created_at: Date; cancelled_at: Date | null; title: string; file_id: string | null;
+  const [r] = await sql<{ id: string; property_id: string; status: string; document_id: string; viewed_at: Date | null; created_at: Date; cancelled_at: Date | null; title: string; file_id: string | null;
     original_hash: string; created_by: string | null; sender: string | null; tz: string }[]>`
-    select r.id, r.status, r.document_id, r.viewed_at, d.created_at, d.cancelled_at, d.title, coalesce(r.file_id, d.file_id) as file_id, coalesce(r.original_hash, d.original_hash) as original_hash, d.created_by,
+    select r.id, r.property_id, r.status, r.document_id, r.viewed_at, d.created_at, d.cancelled_at, d.title, coalesce(r.file_id, d.file_id) as file_id, coalesce(r.original_hash, d.original_hash) as original_hash, d.created_by,
       (select name from users where id = d.created_by) as sender, p.time_zone as tz
     from sign_requests r join sign_documents d on d.id = r.document_id join properties p on p.id = r.property_id
     where r.id = ${requestId} and r.user_id = ${u.id}`;
@@ -116,20 +117,20 @@ export async function signDocument(requestId: string, input: { name: string; sig
   if (!original) return { error: "The document file is missing. Ask your admin to send it again." };
   if (sha256Bytes(original) !== r.original_hash) return { error: "The document has changed since it was sent. Ask your admin to send it again." };
   const h = await headers();
-  const ip = shortIp(h.get("x-forwarded-for") ?? h.get("x-real-ip")), ua = h.get("user-agent");
+  const ip = shortIp(await clientIp()), ua = h.get("user-agent");
   const code = verifyCode(); const now = new Date();
   const pdf = await signedPdf(original, {
     title: r.title, org: u.property_name, signerName: name, signerEmail: u.email, signedAt: fmtDate(now, true, r.tz), viewedAt: r.viewed_at ? fmtDate(r.viewed_at, true, r.tz) : null,
     sentAt: fmtDate(r.created_at, true, r.tz), sentBy: r.sender ?? "Admin", ip, device: deviceName(ua), signature: input.signature, originalHash: r.original_hash,
     verifyCode: code, verifyUrl: `${appUrl()}/d/${code}`,
   });
-  const fileId = await storePdf(u.property_id, u.id, `${r.title} — signed by ${name}.pdf`, pdf);
+  const fileId = await storePdf(r.property_id, u.id, `${r.title} — signed by ${name}.pdf`, pdf);
   const done = await sql`update sign_requests set status = 'signed', signed_at = ${now}, signed_name = ${name}, signature = ${input.signature}, ip_prefix = ${ip},
     user_agent = ${ua?.slice(0, 300) ?? null}, signed_file_id = ${fileId}, signed_hash = ${sha256Bytes(pdf)}, verify_code = ${code},
     viewed_at = coalesce(viewed_at, ${now}) where id = ${requestId} and status = 'pending'`;
   if (done.count !== 1) return { error: "This document was already handled." };
   if (r.created_by) await sql`insert into notifications (property_id, user_id, title, body, url)
-    values (${u.property_id}, ${r.created_by}, ${`${u.name} signed ${r.title}`}, 'The signed copy is ready to download.', ${"/documents/" + r.document_id})`;
+    values (${r.property_id}, ${r.created_by}, ${`${u.name} signed ${r.title}`}, 'The signed copy is ready to download.', ${"/documents/" + r.document_id})`;
   revalidatePath("/my-documents"); revalidatePath(`/my-documents/${requestId}`);
   return { ok: true as const };
 }
@@ -139,13 +140,13 @@ export async function declineDocument(requestId: string, reason: string) {
   const why = reason.trim().slice(0, 1000);
   if (!why) return { error: "Tell your organisation why you're not signing." };
   const sql = rootSql();
-  const [r] = await sql<{ document_id: string; title: string; created_by: string | null }[]>`
+  const [r] = await sql<{ document_id: string; title: string; created_by: string | null; property_id: string }[]>`
     update sign_requests r set status = 'declined', decline_reason = ${why} from sign_documents d
     where d.id = r.document_id and r.id = ${requestId} and r.user_id = ${u.id} and r.status = 'pending' and d.cancelled_at is null
-    returning r.document_id, d.title, d.created_by`;
+    returning r.document_id, d.title, d.created_by, r.property_id`;
   if (!r) return { error: "This document can't be declined now." };
   if (r.created_by) await sql`insert into notifications (property_id, user_id, title, body, url)
-    values (${u.property_id}, ${r.created_by}, ${`${u.name} declined to sign ${r.title}`}, ${why}, ${"/documents/" + r.document_id})`;
+    values (${r.property_id}, ${r.created_by}, ${`${u.name} declined to sign ${r.title}`}, ${why}, ${"/documents/" + r.document_id})`;
   revalidatePath("/my-documents");
   return { ok: true as const };
 }

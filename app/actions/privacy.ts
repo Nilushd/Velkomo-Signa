@@ -1,4 +1,5 @@
 "use server";
+import { safeNext } from "@/lib/safe-next";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -56,9 +57,8 @@ export async function requestPrivacy(_: FormState, fd: FormData): Promise<FormSt
 /** Admin: mark a privacy request done or declined, with a note kept on record. */
 export async function resolvePrivacyRequest(id: string, status: "done" | "declined", response: string) {
   const admin = await requireAdmin();
-  await asUser(admin, (tx) => tx`update privacy_requests set status = ${status}, response = ${response.trim().slice(0, 2000) || null}, resolved_at = now(), resolved_by = ${admin.id}
-    where id = ${id} and status = 'open'`);
-  const [r] = await rootSql()<{ user_id: string | null }[]>`select user_id from privacy_requests where id = ${id}`;
+  const [r] = await asUser(admin, (tx) => tx<{ user_id: string | null }[]>`update privacy_requests set status = ${status}, response = ${response.trim().slice(0, 2000) || null}, resolved_at = now(), resolved_by = ${admin.id}
+    where id = ${id} and status = 'open' and property_id = ${admin.property_id} returning user_id`);
   if (r?.user_id) await rootSql()`insert into notifications (property_id, user_id, title, body, url) values (${admin.property_id}, ${r.user_id}, 'Your privacy request was answered', ${response.trim().slice(0, 300) || (status === "done" ? "It has been completed." : "It was declined.")}, '/settings#your-data')`;
   revalidatePath("/settings");
   return { ok: true as const };
@@ -78,7 +78,7 @@ export async function anonymiseUser(userId: string, alsoRequests: boolean) {
   let removedFiles: string[] = [];
   await sql.begin(async (tx) => {
     if (alsoRequests) {
-      const subs = await tx<{ id: string }[]>`select id from submissions where submitter_id = ${userId}`;
+      const subs = await tx<{ id: string }[]>`select id from submissions where submitter_id = ${userId} and property_id = ${admin.property_id}`;
       removedFiles = await purgeSubmissions(tx as unknown as Sql, subs.map((x) => x.id));
     } else {
       await tx`update submissions set submitter_name = null, submitter_email = null where submitter_id = ${userId}`;
@@ -87,6 +87,11 @@ export async function anonymiseUser(userId: string, alsoRequests: boolean) {
       password_hash = ${await hashPassword(randomBytes(24).toString("base64url"))}, active = false, is_admin = false, can_build_forms = false,
       totp_secret = null, totp_pending_secret = null, totp_enabled_at = null, totp_last_step = null, recovery_codes = null, email_approvals = false
       where id = ${userId}`;
+    // names/addresses kept elsewhere for the record are replaced too
+    const [old] = await tx<{ email: string | null }[]>`select email from users where id = ${userId}`;
+    await tx`update audit_log set actor = ${"Former user " + tag} where actor_user_id = ${userId}`;
+    await tx`update privacy_requests set requester_name = ${"Former user " + tag}, requester_email = null where user_id = ${userId}`;
+    if (old?.email) await tx`update email_log set to_address = 'erased', html = '' where to_address = ${old.email} and property_id = ${u.property_id}`;
     for (const t of ["sessions", "login_events", "notifications", "push_subscriptions", "group_members", "form_access", "user_properties", "login_challenges", "password_resets"])
       await tx.unsafe(`delete from ${t} where user_id = $1`, [userId]);
   });
@@ -107,5 +112,5 @@ export async function acceptPrivacy(next: string) {
   const u = await requireUser({ allowNoPrivacy: true });
   const [p] = await rootSql()<{ v: number }[]>`select privacy_version as v from properties where id = ${u.property_id}`;
   await rootSql()`update users set privacy_accepted_at = now(), privacy_accepted_version = ${p?.v ?? 1} where id = ${u.id}`;
-  redirect(next.startsWith("/") && !next.startsWith("//") ? next : "/");
+  redirect(safeNext(next));
 }

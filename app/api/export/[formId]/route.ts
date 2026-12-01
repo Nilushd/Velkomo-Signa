@@ -1,3 +1,4 @@
+import { rowSafe } from "@/lib/spreadsheet-safe";
 import { NextResponse } from "next/server";
 import * as XLSX from "xlsx";
 import { getSession, asUser } from "@/lib/auth";
@@ -32,7 +33,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ formId: 
     const r: Record<string, unknown> = { "Reference": s.ref_no, "Submitted": localStamp(s.created_at, u.time_zone), "Submitter": s.submitter ?? "",
       "Status": s.status, "Level": s.current_level, "Version": s.version };
     for (const f of fields) r[f.label] = formatValue(f, s.data[f.id]);
-    return r;
+    return rowSafe(r);
   });
   const ws = XLSX.utils.json_to_sheet(rows);
   const base = result.form.title.replace(/[^\w-]+/g, "-").toLowerCase() + "-submissions";

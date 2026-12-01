@@ -59,6 +59,8 @@ export async function submitForm(code: string, raw: Record<string, unknown>, cap
 export async function resubmitByToken(token: string, raw: Record<string, unknown>): Promise<Res> {
   const [t] = await rootSql()<{ submission_id: string; property_id: string }[]>`select submission_id, property_id from status_tokens where token_hash = ${sha256(token)}`;
   if (!t) return { ok: false, error: "This link is not valid." };
+  if (!isOpen(await propertyState(t.property_id))) return { ok: false, error: "This organisation's account is not active right now." };
+  if (!(await rateLimit(`resubmit:${await clientIp()}`, 20, 3600))) return { ok: false, error: "Too many attempts. Please try again later." };
   const [sub] = await rootSql()<SubmissionRow[]>`select * from submissions where id = ${t.submission_id}`;
   const [form] = await rootSql()<FormRow[]>`select * from forms where id = ${sub.form_id}`;
   const v = validateAnswers(form.schema, raw);
@@ -133,8 +135,15 @@ export async function decideByToken(token: string, decision: "approved" | "rejec
   if (!t) return { ok: false as const, error: "This link is not valid." };
   if (t.expires_at < new Date()) return { ok: false as const, error: "This link has expired. Please open the request in the app." };
   if (!isOpen(await propertyState(t.property_id))) return { ok: false as const, error: "This property's Velkomo Signa account is not active right now." };
-  const [ap] = await rootSql()<{ approver_user_id: string; name: string; decision: string; closed_note: string | null }[]>`
-    select a.approver_user_id, u.name, a.decision, a.closed_note from approvals a join users u on u.id = a.approver_user_id where a.id = ${t.approval_id}`;
+  const [ap] = await rootSql()<{ approver_user_id: string; name: string; decision: string; closed_note: string | null; active: boolean; form_id: string; on_behalf_of: string | null }[]>`
+    select a.approver_user_id, u.name, a.decision, a.closed_note, u.active, s.form_id, a.on_behalf_of
+    from approvals a join users u on u.id = a.approver_user_id join submissions s on s.id = a.submission_id where a.id = ${t.approval_id}`;
+  if (!ap?.active) return { ok: false as const, error: "This link is no longer valid." };
+  if (!ap.on_behalf_of) {
+    // same rule as in the app: the approver must still have Approval access to this form
+    const acc = await tenant({ propertyId: t.property_id, userId: null }, (tx) => formAccess(tx, { id: ap.approver_user_id, is_admin: false }, { id: ap.form_id, owner_id: null }));
+    if (!canApprove(acc)) return { ok: false as const, error: "You no longer have Approval access to this form. Ask your admin." };
+  }
   if (t.used_at) {
     const by = ap.decision === "closed" ? (ap.closed_note ?? "").replace(/^Handled by /, "") : ap.name;
     return { ok: false as const, error: `Already handled by ${by}.` };
@@ -147,6 +156,7 @@ export async function decideByToken(token: string, decision: "approved" | "rejec
  * decision (first-to-act, access, audit log, e-mails), so the record is identical to deciding one by one.
  */
 export async function decideMany(approvalIds: string[], decision: "approved" | "rejected", comment: string) {
+  const u = await getSession();
   const ids = [...new Set(approvalIds)].filter((x) => /^[0-9a-f-]{36}$/.test(x)).slice(0, 100);
   if (decision === "rejected" && !comment.trim()) return { done: 0, skipped: [] as { ref: string; reason: string }[], error: "A comment is required to reject." };
   let done = 0;
@@ -155,7 +165,7 @@ export async function decideMany(approvalIds: string[], decision: "approved" | "
     const r = await decideInApp(id, decision, comment);
     if (r.ok) done++;
     else {
-      const [s] = await rootSql()<{ ref_no: string }[]>`select s.ref_no from approvals a join submissions s on s.id = a.submission_id where a.id = ${id}`;
+      const [s] = await rootSql()<{ ref_no: string }[]>`select s.ref_no from approvals a join submissions s on s.id = a.submission_id where a.id = ${id} and a.approver_user_id = ${u?.id ?? null}`;
       skipped.push({ ref: s?.ref_no ?? "?", reason: r.error });
     }
   }

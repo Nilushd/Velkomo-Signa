@@ -14,5 +14,12 @@ export async function rateLimit(key: string, limit: number, windowSeconds: numbe
 
 export async function clientIp() {
   const h = await headers();
-  return (h.get("x-forwarded-for") ?? "").split(",")[0].trim() || h.get("x-real-ip") || "local";
+  // The first X-Forwarded-For entry is whatever the client typed, so never trust it for rate limits.
+  // Prefer a header set by the host's edge (TRUSTED_IP_HEADER, e.g. "cf-connecting-ip" or "x-real-ip"),
+  // otherwise the entry added by the nearest proxy (the last one).
+  const custom = process.env.TRUSTED_IP_HEADER?.toLowerCase();
+  const pick = (custom && h.get(custom)) || h.get("cf-connecting-ip") || h.get("x-vercel-forwarded-for") || h.get("true-client-ip");
+  if (pick) return pick.split(",")[0].trim();
+  const hops = (h.get("x-forwarded-for") ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+  return hops[hops.length - 1] || h.get("x-real-ip") || "local";
 }
